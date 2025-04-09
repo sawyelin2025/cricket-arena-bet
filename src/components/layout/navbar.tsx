@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { Menu, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -7,6 +7,12 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Sidebar } from "./sidebar";
 
 export function Navbar() {
+  const location = useLocation();
+  const isAdmin = location.pathname.startsWith('/admin');
+  
+  // Define the right base path based on whether we're in admin or user section
+  const basePath = isAdmin ? '/admin' : '/user';
+
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
       <div className="container flex items-center justify-between h-16 px-4 md:px-6">
@@ -47,24 +53,49 @@ export function Navbar() {
               />
             </svg>
             <span className="font-bold text-lg">Cricket Arena</span>
+            {isAdmin && <span className="bg-cricket-green text-white px-2 py-0.5 text-xs rounded-full">Admin</span>}
           </Link>
         </div>
         <nav className="hidden md:flex items-center gap-6">
-          <Link to="/" className="text-sm font-medium transition-colors hover:text-primary">
-            Dashboard
-          </Link>
-          <Link to="/live" className="text-sm font-medium transition-colors hover:text-primary">
-            Live Scores
-          </Link>
-          <Link to="/schedule" className="text-sm font-medium transition-colors hover:text-primary">
-            Schedules
-          </Link>
-          <Link to="/series" className="text-sm font-medium transition-colors hover:text-primary">
-            Series
-          </Link>
-          <Link to="/teams" className="text-sm font-medium transition-colors hover:text-primary">
-            Teams
-          </Link>
+          {isAdmin ? (
+            // Admin navigation
+            <>
+              <Link to="/admin" className="text-sm font-medium transition-colors hover:text-primary">
+                Dashboard
+              </Link>
+              <Link to="/admin/matches" className="text-sm font-medium transition-colors hover:text-primary">
+                Matches
+              </Link>
+              <Link to="/admin/users" className="text-sm font-medium transition-colors hover:text-primary">
+                Users
+              </Link>
+              <Link to="/admin/credits" className="text-sm font-medium transition-colors hover:text-primary">
+                Credits
+              </Link>
+              <Link to="/user/dashboard" className="text-sm font-medium transition-colors hover:text-primary">
+                User Area
+              </Link>
+            </>
+          ) : (
+            // User navigation
+            <>
+              <Link to="/user/dashboard" className="text-sm font-medium transition-colors hover:text-primary">
+                Dashboard
+              </Link>
+              <Link to="/user/live" className="text-sm font-medium transition-colors hover:text-primary">
+                Live Scores
+              </Link>
+              <Link to="/user/schedule" className="text-sm font-medium transition-colors hover:text-primary">
+                Schedules
+              </Link>
+              <Link to="/user/series" className="text-sm font-medium transition-colors hover:text-primary">
+                Series
+              </Link>
+              <Link to="/user/teams" className="text-sm font-medium transition-colors hover:text-primary">
+                Teams
+              </Link>
+            </>
+          )}
         </nav>
         <div className="flex items-center gap-2">
           <ThemeToggle />

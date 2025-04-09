@@ -9,7 +9,9 @@ import {
   Users, 
   Wallet, 
   Settings,
-  ClipboardList
+  ClipboardList,
+  UserCircle,
+  ShieldAlert
 } from "lucide-react";
 
 interface SidebarItemProps {
@@ -44,6 +46,9 @@ export function Sidebar() {
     return false;
   };
 
+  // Check if we're on an admin page
+  const isAdmin = path.startsWith('/admin');
+
   return (
     <div className="flex flex-col h-full bg-card border-r">
       <div className="p-4">
@@ -73,53 +78,110 @@ export function Sidebar() {
           </svg>
           <span className="font-bold text-lg">Cricket Arena</span>
         </Link>
-        <div className="space-y-1">
-          <SidebarItem 
-            icon={<LayoutDashboard className="h-4 w-4" />} 
-            label="Dashboard" 
-            href="/"
-            isActive={isActive('/')}
-          />
-          <SidebarItem 
-            icon={<Signal className="h-4 w-4" />} 
-            label="Live Scores" 
-            href="/live"
-            isActive={isActive('/live')}
-          />
-          <SidebarItem 
-            icon={<CalendarDays className="h-4 w-4" />} 
-            label="Schedules" 
-            href="/schedule"
-            isActive={isActive('/schedule')}
-          />
-          <SidebarItem 
-            icon={<Trophy className="h-4 w-4" />} 
-            label="Series" 
-            href="/series"
-            isActive={isActive('/series')}
-          />
-          <SidebarItem 
-            icon={<Users className="h-4 w-4" />} 
-            label="Teams" 
-            href="/teams"
-            isActive={isActive('/teams')}
-          />
-        </div>
+
+        {isAdmin ? (
+          // Admin menu
+          <div className="space-y-1">
+            <div className="py-2">
+              <div className="px-3 mb-2 text-xs uppercase font-semibold text-muted-foreground">
+                Admin Portal
+              </div>
+              <SidebarItem 
+                icon={<LayoutDashboard className="h-4 w-4" />} 
+                label="Admin Dashboard" 
+                href="/admin"
+                isActive={path === '/admin'}
+              />
+              <SidebarItem 
+                icon={<Signal className="h-4 w-4" />} 
+                label="Manage Matches" 
+                href="/admin/matches"
+                isActive={isActive('/admin/matches')}
+              />
+              <SidebarItem 
+                icon={<UserCircle className="h-4 w-4" />} 
+                label="Manage Users" 
+                href="/admin/users"
+                isActive={isActive('/admin/users')}
+              />
+              <SidebarItem 
+                icon={<Wallet className="h-4 w-4" />} 
+                label="Manage Credits" 
+                href="/admin/credits"
+                isActive={isActive('/admin/credits')}
+              />
+            </div>
+            
+            <div className="py-2 mt-6 border-t">
+              <div className="px-3 mb-2 text-xs uppercase font-semibold text-muted-foreground">
+                Navigation
+              </div>
+              <SidebarItem 
+                icon={<LayoutDashboard className="h-4 w-4" />} 
+                label="User Dashboard" 
+                href="/user/dashboard"
+                isActive={false}
+              />
+              <SidebarItem 
+                icon={<ShieldAlert className="h-4 w-4" />} 
+                label="Back to Home" 
+                href="/"
+                isActive={false}
+              />
+            </div>
+          </div>
+        ) : (
+          // User menu
+          <div className="space-y-1">
+            <SidebarItem 
+              icon={<LayoutDashboard className="h-4 w-4" />} 
+              label="Dashboard" 
+              href="/user/dashboard"
+              isActive={isActive('/user/dashboard')}
+            />
+            <SidebarItem 
+              icon={<Signal className="h-4 w-4" />} 
+              label="Live Scores" 
+              href="/user/live"
+              isActive={isActive('/user/live')}
+            />
+            <SidebarItem 
+              icon={<CalendarDays className="h-4 w-4" />} 
+              label="Schedules" 
+              href="/user/schedule"
+              isActive={isActive('/user/schedule')}
+            />
+            <SidebarItem 
+              icon={<Trophy className="h-4 w-4" />} 
+              label="Series" 
+              href="/user/series"
+              isActive={isActive('/user/series')}
+            />
+            <SidebarItem 
+              icon={<Users className="h-4 w-4" />} 
+              label="Teams" 
+              href="/user/teams"
+              isActive={isActive('/user/teams')}
+            />
+            <SidebarItem 
+              icon={<Wallet className="h-4 w-4" />} 
+              label="Wallet" 
+              href="/user/wallet"
+              isActive={isActive('/user/wallet')}
+            />
+          </div>
+        )}
       </div>
       <div className="mt-auto p-4">
         <div className="space-y-1">
-          <SidebarItem 
-            icon={<Wallet className="h-4 w-4" />} 
-            label="Wallet" 
-            href="/wallet"
-            isActive={isActive('/wallet')}
-          />
-          <SidebarItem 
-            icon={<ClipboardList className="h-4 w-4" />} 
-            label="Admin Panel" 
-            href="/admin"
-            isActive={isActive('/admin')}
-          />
+          {!isAdmin && (
+            <SidebarItem 
+              icon={<ClipboardList className="h-4 w-4" />} 
+              label="Admin Panel" 
+              href="/admin"
+              isActive={isActive('/admin')}
+            />
+          )}
           <SidebarItem 
             icon={<Settings className="h-4 w-4" />} 
             label="Settings" 
