@@ -1,0 +1,132 @@
+
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { Card, CardContent } from "@/components/ui/card";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { cricketAPI, Player, Team } from "@/lib/api";
+
+export default function Players() {
+  const { teamId } = useParams<{ teamId: string }>();
+  const [players, setPlayers] = useState<Player[]>([]);
+  const [team, setTeam] = useState<Team | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!teamId) return;
+      
+      try {
+        const [playersData, teamsData] = await Promise.all([
+          cricketAPI.getPlayers(parseInt(teamId)),
+          cricketAPI.getTeams()
+        ]);
+        
+        setPlayers(playersData);
+        const currentTeam = teamsData.find(t => t.id === parseInt(teamId));
+        if (currentTeam) {
+          setTeam(currentTeam);
+        }
+      } catch (error) {
+        console.error("Error fetching players:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [teamId]);
+
+  // Group players by role
+  const groupPlayersByRole = (players: Player[]) => {
+    const groups: Record<string, Player[]> = {};
+    
+    players.forEach(player => {
+      const role = player.role || "Unknown";
+      if (!groups[role]) {
+        groups[role] = [];
+      }
+      groups[role].push(player);
+    });
+    
+    return Object.entries(groups);
+  };
+
+  const groupedPlayers = groupPlayersByRole(players);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <Link to="/teams">
+          <Button variant="outline" size="icon">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
+            {team && team.logo && (
+              <img 
+                src={team.logo} 
+                alt={team.name} 
+                className="w-8 h-8 object-contain"
+              />
+            )}
+            {team ? team.name : 'Team'} Players
+          </h1>
+          <p className="text-muted-foreground">
+            View player details and statistics.
+          </p>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
+            <Card key={i} className="animate-pulse">
+              <CardContent className="p-6 flex flex-col items-center">
+                <div className="bg-muted w-16 h-16 rounded-full mb-4" />
+                <div className="bg-muted h-4 w-2/3 mb-2 rounded" />
+                <div className="bg-muted h-3 w-1/2 rounded" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : players.length > 0 ? (
+        <ScrollArea className="h-[calc(100vh-200px)]">
+          <div className="space-y-6 pr-4">
+            {groupedPlayers.map(([role, players]) => (
+              <div key={role}>
+                <h2 className="text-xl font-semibold mb-4 text-cricket-green dark:text-cricket-accent">{role}s</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                  {players.map((player) => (
+                    <Card key={player.player_id} className="match-card h-full hover:shadow-md transition-all">
+                      <CardContent className="p-4 flex flex-col items-center">
+                        <Avatar className="w-20 h-20 mb-3">
+                          <AvatarImage src={player.image} alt={player.name} />
+                          <AvatarFallback className="bg-cricket-blue text-white text-lg">
+                            {player.name.split(' ').map(n => n[0]).join('')}
+                          </AvatarFallback>
+                        </Avatar>
+                        <h3 className="font-semibold text-center">{player.name}</h3>
+                        <p className="text-sm text-muted-foreground">{player.role}</p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </ScrollArea>
+      ) : (
+        <Card>
+          <CardContent className="p-6 text-center">
+            <p className="text-muted-foreground py-8">No players found for this team.</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
