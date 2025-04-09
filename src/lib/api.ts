@@ -1,7 +1,6 @@
-
 // API endpoints for cricket data
-const API_BASE_URL = "https://api.example.com"; // Replace with actual API base URL
-const API_KEY = "your-api-key"; // Replace with actual API key when available
+const API_BASE_URL = "https://cricket-live-data.p.rapidapi.com";
+const API_KEY = "90186d495dmshd4040e716f14ce0p112320jsn92bece3e9acd";
 
 // API response types
 export interface Team {
@@ -51,11 +50,11 @@ export interface Player {
 // API helper functions
 const fetchWithHeaders = async (endpoint: string) => {
   try {
-    // In a real implementation, add proper headers with API key
     const response = await fetch(`${API_BASE_URL}${endpoint}`, {
       headers: {
         "Content-Type": "application/json",
         "X-RapidAPI-Key": API_KEY,
+        "X-RapidAPI-Host": "cricket-live-data.p.rapidapi.com"
       },
     });
 
@@ -70,7 +69,101 @@ const fetchWithHeaders = async (endpoint: string) => {
   }
 };
 
-// Mock data for development (will be replaced with actual API calls)
+// API functions with real API calls and fallback to mock data
+export const cricketAPI = {
+  getLiveScores: async (): Promise<LiveMatch[]> => {
+    try {
+      const data = await fetchWithHeaders("/cricket-livescores");
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockLiveMatches;
+    } catch (error) {
+      console.error("Error fetching live scores:", error);
+      return mockLiveMatches;
+    }
+  },
+  
+  getSchedule: async (): Promise<ScheduledMatch[]> => {
+    try {
+      const data = await fetchWithHeaders("/cricket-schedule");
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockSchedule;
+    } catch (error) {
+      console.error("Error fetching schedule:", error);
+      return mockSchedule;
+    }
+  },
+  
+  getUpcomingMatches: async (): Promise<ScheduledMatch[]> => {
+    try {
+      const data = await fetchWithHeaders("/cricket-matches-upcoming");
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockSchedule;
+    } catch (error) {
+      console.error("Error fetching upcoming matches:", error);
+      return mockSchedule;
+    }
+  },
+  
+  getSeries: async (): Promise<Series[]> => {
+    try {
+      const data = await fetchWithHeaders("/cricket-series");
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockSeries;
+    } catch (error) {
+      console.error("Error fetching series:", error);
+      return mockSeries;
+    }
+  },
+  
+  getTeams: async (): Promise<Team[]> => {
+    try {
+      const data = await fetchWithHeaders("/cricket-teams");
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockTeams;
+    } catch (error) {
+      console.error("Error fetching teams:", error);
+      return mockTeams;
+    }
+  },
+  
+  getPlayers: async (teamId: number): Promise<Player[]> => {
+    try {
+      const data = await fetchWithHeaders(`/cricket-players?teamid=${teamId}`);
+      if (data.status === "success" && data.response) {
+        return data.response;
+      }
+      return mockPlayers;
+    } catch (error) {
+      console.error("Error fetching players:", error);
+      return mockPlayers;
+    }
+  },
+  
+  getTeamLogo: async (teamId: number): Promise<string> => {
+    try {
+      const data = await fetchWithHeaders(`/cricket-teamlogo?teamid=${teamId}`);
+      if (data.status === "success" && data.response && data.response.teamlogo) {
+        return data.response.teamlogo;
+      }
+      return "https://example.com/team-logo.png";
+    } catch (error) {
+      console.error("Error fetching team logo:", error);
+      return "https://example.com/team-logo.png";
+    }
+  }
+};
+
+// Mock data for development fallback
 const mockLiveMatches: LiveMatch[] = [
   {
     match_id: "12345",
@@ -191,48 +284,3 @@ const mockPlayers = [
     image: "https://example.com/ruturaj.png"
   }
 ];
-
-// API functions that will eventually call the real API
-export const cricketAPI = {
-  getLiveScores: async (): Promise<LiveMatch[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders("/cricket-livescores")).response;
-    return mockLiveMatches;
-  },
-  
-  getSchedule: async (): Promise<ScheduledMatch[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders("/cricket-schedule")).response;
-    return mockSchedule;
-  },
-  
-  getUpcomingMatches: async (): Promise<ScheduledMatch[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders("/cricket-matches-upcoming")).response;
-    return mockSchedule;
-  },
-  
-  getSeries: async (): Promise<Series[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders("/cricket-series")).response;
-    return mockSeries;
-  },
-  
-  getTeams: async (): Promise<Team[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders("/cricket-teams")).response;
-    return mockTeams;
-  },
-  
-  getPlayers: async (teamId: number): Promise<Player[]> => {
-    // For development, return mock data
-    // In production: return (await fetchWithHeaders(`/cricket-players?teamid=${teamId}`)).response;
-    return mockPlayers;
-  },
-  
-  getTeamLogo: async (teamId: number): Promise<string> => {
-    // For development, return mock URL
-    // In production: return (await fetchWithHeaders(`/cricket-teamlogo?teamid=${teamId}`)).response.teamlogo;
-    return "https://example.com/team-logo.png";
-  }
-};
