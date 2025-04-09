@@ -77,6 +77,7 @@ export function Sidebar() {
             />
           </svg>
           <span className="font-bold text-lg">Cricket Arena</span>
+          {isAdmin && <span className="bg-cricket-green text-white px-2 py-0.5 text-xs rounded-full">Admin</span>}
         </Link>
 
         {isAdmin ? (
