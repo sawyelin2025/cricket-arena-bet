@@ -11,17 +11,20 @@ import {
   Settings,
   ClipboardList,
   UserCircle,
-  ShieldAlert
+  ShieldAlert,
+  Smartphone
 } from "lucide-react";
+import { InstallPWA } from "@/components/InstallPWA";
 
 interface SidebarItemProps {
   icon: React.ReactNode;
   label: string;
   href: string;
   isActive?: boolean;
+  badge?: string | number;
 }
 
-function SidebarItem({ icon, label, href, isActive }: SidebarItemProps) {
+function SidebarItem({ icon, label, href, isActive, badge }: SidebarItemProps) {
   return (
     <Link 
       to={href} 
@@ -31,7 +34,12 @@ function SidebarItem({ icon, label, href, isActive }: SidebarItemProps) {
       )}
     >
       {icon}
-      {label}
+      <span className="flex-grow">{label}</span>
+      {badge && (
+        <span className="bg-primary/20 text-primary text-xs px-2 py-0.5 rounded-full">
+          {badge}
+        </span>
+      )}
     </Link>
   );
 }
@@ -79,6 +87,10 @@ export function Sidebar() {
           <span className="font-bold text-lg">Cricket Arena</span>
           {isAdmin && <span className="bg-cricket-green text-white px-2 py-0.5 text-xs rounded-full">Admin</span>}
         </Link>
+
+        <div className="mb-3">
+          <InstallPWA />
+        </div>
 
         {isAdmin ? (
           // Admin menu
@@ -145,6 +157,7 @@ export function Sidebar() {
               label="Live Scores" 
               href="/user/live"
               isActive={isActive('/user/live')}
+              badge="Live"
             />
             <SidebarItem 
               icon={<CalendarDays className="h-4 w-4" />} 
@@ -163,6 +176,12 @@ export function Sidebar() {
               label="Teams" 
               href="/user/teams"
               isActive={isActive('/user/teams')}
+            />
+            <SidebarItem 
+              icon={<ClipboardList className="h-4 w-4" />} 
+              label="Match Details" 
+              href="/user/matches"
+              isActive={isActive('/user/matches')}
             />
             <SidebarItem 
               icon={<Wallet className="h-4 w-4" />} 
@@ -188,6 +207,12 @@ export function Sidebar() {
             label="Settings" 
             href="/settings"
             isActive={isActive('/settings')}
+          />
+          <SidebarItem 
+            icon={<Smartphone className="h-4 w-4" />} 
+            label="Mobile App" 
+            href="/mobile-app"
+            isActive={isActive('/mobile-app')}
           />
         </div>
       </div>

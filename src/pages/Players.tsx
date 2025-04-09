@@ -21,12 +21,12 @@ export default function Players() {
       
       try {
         const [playersData, teamsData] = await Promise.all([
-          cricketAPI.getPlayers(parseInt(teamId)),
+          cricketAPI.getPlayers(teamId),
           cricketAPI.getTeams()
         ]);
         
         setPlayers(playersData);
-        const currentTeam = teamsData.find(t => t.id === parseInt(teamId));
+        const currentTeam = teamsData.find(t => t.id === teamId);
         if (currentTeam) {
           setTeam(currentTeam);
         }
@@ -60,7 +60,7 @@ export default function Players() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link to="/teams">
+        <Link to="/user/teams">
           <Button variant="outline" size="icon">
             <ArrowLeft className="h-4 w-4" />
           </Button>
