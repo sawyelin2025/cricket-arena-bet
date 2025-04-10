@@ -1,13 +1,16 @@
+
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronRight, CalendarClock, Trophy } from "lucide-react";
+import { ChevronRight, CalendarClock, Trophy, BarChart3, TrendingUp, Award } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { cricketAPI, Series, ScheduledMatch } from "@/lib/api";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { toast } from "sonner";
+import TeamLogo from "@/components/TeamLogo";
+import { SeriesAnalytics } from "@/components/SeriesAnalytics";
 
 export default function SeriesPage() {
   const { seriesId } = useParams<{ seriesId: string }>();
@@ -88,57 +91,76 @@ export default function SeriesPage() {
             )}
           </div>
           
-          <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-cricket-green" />
-            Series Matches
-          </h2>
-          
-          {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[1, 2, 3, 4].map((i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardContent className="p-6">
-                    <div className="bg-muted h-6 w-3/4 mb-4 rounded" />
-                    <div className="bg-muted h-4 w-1/2 mb-2 rounded" />
-                    <div className="bg-muted h-4 w-2/3 rounded" />
+          <Tabs defaultValue="matches" className="space-y-4">
+            <TabsList>
+              <TabsTrigger value="matches">
+                <Trophy className="h-4 w-4 mr-2" />
+                Matches
+              </TabsTrigger>
+              <TabsTrigger value="analytics">
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Deep Analyze
+              </TabsTrigger>
+            </TabsList>
+            
+            <TabsContent value="matches" className="space-y-4">
+              <h2 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                <Trophy className="h-5 w-5 text-cricket-green" />
+                Series Matches
+              </h2>
+              
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {[1, 2, 3, 4].map((i) => (
+                    <Card key={i} className="animate-pulse">
+                      <CardContent className="p-6">
+                        <div className="bg-muted h-6 w-3/4 mb-4 rounded" />
+                        <div className="bg-muted h-4 w-1/2 mb-2 rounded" />
+                        <div className="bg-muted h-4 w-2/3 rounded" />
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : seriesMatches.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {seriesMatches.map((match, index) => (
+                    <Link 
+                      to={`/user/matches/${match.matchId}`} 
+                      key={match.matchId || index}
+                      className="animate-fade-in"
+                      style={{ animationDelay: `${index * 0.05}s` }}
+                    >
+                      <Card className="match-card h-full hover:shadow-md transition-all">
+                        <CardContent className="p-4">
+                          <h3 className="font-semibold mb-2">{match.matchTitle}</h3>
+                          <div className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
+                            <CalendarClock className="h-4 w-4" />
+                            <span>{match.matchDate} {match.matchTime}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <p className="text-sm">{match.matchVenue || match.venue}</p>
+                            <Badge variant={match.currentStatus === "live" ? "destructive" : "secondary"}>
+                              {match.currentStatus === "live" ? "Live" : match.currentStatus}
+                            </Badge>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </Link>
+                  ))}
+                </div>
+              ) : (
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <p className="text-muted-foreground py-4">No matches found for this series.</p>
                   </CardContent>
                 </Card>
-              ))}
-            </div>
-          ) : seriesMatches.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {seriesMatches.map((match, index) => (
-                <Link 
-                  to={`/user/matches/${match.matchId}`} 
-                  key={match.matchId || index}
-                  className="animate-fade-in"
-                  style={{ animationDelay: `${index * 0.05}s` }}
-                >
-                  <Card className="match-card h-full hover:shadow-md transition-all">
-                    <CardContent className="p-4">
-                      <h3 className="font-semibold mb-2">{match.matchTitle}</h3>
-                      <div className="text-sm text-muted-foreground mb-3 flex items-center gap-2">
-                        <CalendarClock className="h-4 w-4" />
-                        <span>{match.matchDate} {match.matchTime}</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm">{match.matchVenue || match.venue}</p>
-                        <Badge variant={match.currentStatus === "live" ? "destructive" : "secondary"}>
-                          {match.currentStatus === "live" ? "Live" : match.currentStatus}
-                        </Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <Card>
-              <CardContent className="p-6 text-center">
-                <p className="text-muted-foreground py-4">No matches found for this series.</p>
-              </CardContent>
-            </Card>
-          )}
+              )}
+            </TabsContent>
+            
+            <TabsContent value="analytics">
+              <SeriesAnalytics seriesId={seriesId} series={seriesList[0]} matches={seriesMatches} />
+            </TabsContent>
+          </Tabs>
         </div>
       </ScrollArea>
     );
@@ -180,6 +202,10 @@ export default function SeriesPage() {
                 <Badge variant="secondary" className="ml-2">{completedSeries.length}</Badge>
               )}
             </TabsTrigger>
+            <TabsTrigger value="analyze">
+              Deep Analyze
+              <Badge variant="outline" className="ml-2 bg-cricket-accent/10">New</Badge>
+            </TabsTrigger>
           </TabsList>
           
           <TabsContent value="ongoing" className="space-y-4">
@@ -199,8 +225,8 @@ export default function SeriesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {ongoingSeries.map((series, index) => (
                   <Link 
-                    to={`/user/series/${series.series_id}`} 
-                    key={series.series_id || index}
+                    to={`/user/series/${series.series_id || series.seriesId}`} 
+                    key={series.series_id || series.seriesId || index}
                     className="animate-fade-in"
                     style={{ animationDelay: `${index * 0.05}s` }}
                   >
@@ -258,8 +284,8 @@ export default function SeriesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {upcomingSeries.map((series, index) => (
                   <Link 
-                    to={`/user/series/${series.series_id}`} 
-                    key={series.series_id || index}
+                    to={`/user/series/${series.series_id || series.seriesId}`} 
+                    key={series.series_id || series.seriesId || index}
                     className="animate-fade-in"
                     style={{ animationDelay: `${index * 0.05}s` }}
                   >
@@ -317,8 +343,8 @@ export default function SeriesPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {completedSeries.map((series, index) => (
                   <Link 
-                    to={`/user/series/${series.series_id}`} 
-                    key={series.series_id || index}
+                    to={`/user/series/${series.series_id || series.seriesId}`} 
+                    key={series.series_id || series.seriesId || index}
                     className="animate-fade-in"
                     style={{ animationDelay: `${index * 0.05}s` }}
                   >
@@ -357,6 +383,83 @@ export default function SeriesPage() {
                 </CardContent>
               </Card>
             )}
+          </TabsContent>
+          
+          <TabsContent value="analyze" className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-semibold">Series Analytics Dashboard</h2>
+              <Badge variant="outline" className="bg-cricket-accent/10">
+                <BarChart3 className="h-3 w-3 mr-1" />
+                Analytics
+              </Badge>
+            </div>
+            
+            <Card>
+              <CardContent className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                  <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-cricket-blue/20 to-cricket-green/20 rounded-lg">
+                    <Trophy className="h-8 w-8 text-cricket-green mb-2" />
+                    <h3 className="text-lg font-semibold">Series Overview</h3>
+                    <p className="text-sm text-center text-muted-foreground">
+                      Select a series to view detailed statistics and performance metrics
+                    </p>
+                  </div>
+                  
+                  <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-cricket-blue/20 to-cricket-accent/20 rounded-lg">
+                    <TrendingUp className="h-8 w-8 text-cricket-blue mb-2" />
+                    <h3 className="text-lg font-semibold">Performance Trends</h3>
+                    <p className="text-sm text-center text-muted-foreground">
+                      Track team and player performance across multiple series
+                    </p>
+                  </div>
+                  
+                  <div className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-cricket-accent/20 to-cricket-green/20 rounded-lg">
+                    <Award className="h-8 w-8 text-cricket-accent mb-2" />
+                    <h3 className="text-lg font-semibold">Championships</h3>
+                    <p className="text-sm text-center text-muted-foreground">
+                      Explore historical champions and tournament outcomes
+                    </p>
+                  </div>
+                </div>
+                
+                <div className="flex flex-col items-center justify-center p-6 border rounded-lg">
+                  <div className="text-center mb-4">
+                    <h3 className="text-xl font-bold mb-2">Select a Series for In-depth Analysis</h3>
+                    <p className="text-muted-foreground">Choose any ongoing or completed series to view detailed analytics</p>
+                  </div>
+                  
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 w-full mt-4">
+                    {(loading ? Array(3).fill(null) : seriesList.slice(0, 6))
+                      .map((series, index) => (
+                        <Link
+                          key={index}
+                          to={series ? `/user/series/${series.series_id || series.seriesId}` : '#'}
+                          className={`p-4 border rounded-lg hover:shadow-md transition-all ${series ? 'animate-fade-in' : 'animate-pulse'}`}
+                          style={{ animationDelay: `${index * 0.05}s` }}
+                        >
+                          {series ? (
+                            <>
+                              <div className="flex items-center gap-2 mb-2">
+                                <Trophy className="h-4 w-4 text-cricket-green" />
+                                <span className="font-medium truncate">{series.seriesName || series.name}</span>
+                              </div>
+                              <div className="text-xs text-muted-foreground flex items-center">
+                                <CalendarClock className="h-3 w-3 mr-1" />
+                                <span>{series.seriesDate || "Upcoming"}</span>
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="h-5 bg-muted rounded w-3/4 mb-2"></div>
+                              <div className="h-4 bg-muted rounded w-1/2"></div>
+                            </>
+                          )}
+                        </Link>
+                      ))}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
         </Tabs>
       </div>
