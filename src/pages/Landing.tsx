@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BadgePercent, Coins, DollarSign, ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users, TrendingUp, Zap } from "lucide-react";
 import { cricketAPI, LiveMatch, Series, Team } from "@/lib/api";
+import TeamLogo from "@/components/TeamLogo";
 
 export default function LandingPage() {
   const [liveMatches, setLiveMatches] = useState<LiveMatch[]>([]);
@@ -157,13 +158,7 @@ export default function LandingPage() {
                 {popularTeams.map((team) => (
                   <div key={team.id} className="flex-shrink-0">
                     <div className="w-16 h-16 bg-white/30 rounded-full p-2">
-                      {team.logo ? (
-                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain rounded-full" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                          <span className="text-lg font-bold">{team.name.substring(0, 2)}</span>
-                        </div>
-                      )}
+                      <TeamLogo teamId={team.id} teamName={team.name} logo={team.logo} size="lg" />
                     </div>
                   </div>
                 ))}
@@ -171,13 +166,7 @@ export default function LandingPage() {
                 {popularTeams.map((team) => (
                   <div key={`dup-${team.id}`} className="flex-shrink-0">
                     <div className="w-16 h-16 bg-white/30 rounded-full p-2">
-                      {team.logo ? (
-                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain rounded-full" />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                          <span className="text-lg font-bold">{team.name.substring(0, 2)}</span>
-                        </div>
-                      )}
+                      <TeamLogo teamId={team.id} teamName={team.name} logo={team.logo} size="lg" />
                     </div>
                   </div>
                 ))}
@@ -272,45 +261,29 @@ export default function LandingPage() {
               ) : liveMatches.length > 0 ? (
                 <div className="space-y-4">
                   {liveMatches.map((match) => (
-                    <Link to="/user/live" key={match.match_id} className="block">
+                    <Link to={`/user/matches/${match.matchId}`} key={match.matchId} className="block">
                       <Card className="hover:shadow-lg transition-all border-l-4 border-amber-500 overflow-hidden group">
                         <CardContent className="p-4">
                           <div className="flex flex-col space-y-4">
                             <div className="flex justify-between items-center">
-                              <span className="text-sm font-medium">{match.series_name}</span>
+                              <span className="text-sm font-medium">{match.seriesName}</span>
                               <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">Live</span>
                             </div>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                               <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 transition-transform group-hover:scale-110">
-                                  {match.team1.logo ? (
-                                    <img src={match.team1.logo} alt={match.team1.name} className="w-full h-full object-contain" />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                                      <span className="text-xs">{match.team1.name.substring(0, 2)}</span>
-                                    </div>
-                                  )}
-                                </div>
+                                <TeamLogo teamName={match.teamOne?.name || "Team 1"} size="sm" />
                                 <div>
-                                  <p className="font-medium">{match.team1.name}</p>
-                                  <p className="text-sm font-mono">{match.team1.score}</p>
+                                  <p className="font-medium">{match.teamOne?.name || "Team 1"}</p>
+                                  <p className="text-sm font-mono">{match.teamOne?.score || "0/0"}</p>
                                 </div>
                               </div>
                               
                               <div className="flex items-center gap-3">
-                                <div className="w-12 h-12 transition-transform group-hover:scale-110">
-                                  {match.team2.logo ? (
-                                    <img src={match.team2.logo} alt={match.team2.name} className="w-full h-full object-contain" />
-                                  ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                                      <span className="text-xs">{match.team2.name.substring(0, 2)}</span>
-                                    </div>
-                                  )}
-                                </div>
+                                <TeamLogo teamName={match.teamTwo?.name || "Team 2"} size="sm" />
                                 <div>
-                                  <p className="font-medium">{match.team2.name}</p>
-                                  <p className="text-sm font-mono">{match.team2.score}</p>
+                                  <p className="font-medium">{match.teamTwo?.name || "Team 2"}</p>
+                                  <p className="text-sm font-mono">{match.teamTwo?.score || "0/0"}</p>
                                 </div>
                               </div>
                             </div>
@@ -331,7 +304,7 @@ export default function LandingPage() {
                               </Button>
                             </div>
                             
-                            <p className="text-sm text-amber-500 font-medium">{match.summary}</p>
+                            <p className="text-sm text-amber-500 font-medium">{match.summary || match.matchStatus}</p>
                           </div>
                         </CardContent>
                       </Card>
@@ -371,7 +344,7 @@ export default function LandingPage() {
               ) : upcomingSeries.length > 0 ? (
                 <div className="space-y-4">
                   {upcomingSeries.map((series) => (
-                    <Link to={`/user/series/${series.series_id}`} key={series.series_id}>
+                    <Link to={`/user/series/${series.seriesId}`} key={series.seriesId}>
                       <Card className="hover:bg-muted/50 transition-colors">
                         <CardContent className="p-4">
                           <div className="flex justify-between items-center">

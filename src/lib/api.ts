@@ -32,6 +32,24 @@ export interface Player {
   player_id?: string;
 }
 
+export interface PlayerDetail {
+  id: string;
+  name: string;
+  image: string;
+  role: string;
+  battingStyle?: string;
+  bowlingStyle?: string;
+  country?: string;
+  dateOfBirth?: string;
+  stats?: {
+    matches?: number;
+    runs?: number;
+    wickets?: number;
+    highestScore?: string;
+    average?: number;
+  };
+}
+
 export interface MatchTeam {
   name: string;
   score: string;
@@ -54,8 +72,13 @@ export interface LiveMatch {
   summary?: string;
   venue?: string;
   date?: string;
-  series_id?: string;
   seriesName?: string;
+  // Added for backward compatibility
+  match_id?: string;
+  series_name?: string;
+  match_title?: string;
+  team1?: MatchTeam;
+  team2?: MatchTeam;
 }
 
 export interface ScheduledMatch {
@@ -116,10 +139,15 @@ const cricketAPI = {
     if (response && Array.isArray(response)) {
       response.forEach((series) => {
         if (series.matchList && Array.isArray(series.matchList)) {
-          // Add seriesName to each match
+          // Add seriesName to each match and normalize the data structure
           const seriesMatches = series.matchList.map(match => ({
             ...match,
-            seriesName: series.seriesName
+            seriesName: series.seriesName,
+            series_name: series.seriesName, // For backward compatibility
+            match_id: match.matchId, // For backward compatibility
+            match_title: match.matchTitle, // For backward compatibility
+            team1: match.teamOne, // For backward compatibility
+            team2: match.teamTwo, // For backward compatibility
           }));
           matches = [...matches, ...seriesMatches];
         }
@@ -140,7 +168,8 @@ const cricketAPI = {
           // Add seriesName to each match
           const seriesMatches = series.matchList.map(match => ({
             ...match,
-            seriesName: series.seriesName
+            seriesName: series.seriesName,
+            series_name: series.seriesName // For backward compatibility
           }));
           matches = [...matches, ...seriesMatches];
         }
@@ -188,6 +217,39 @@ const cricketAPI = {
   async getPlayers(teamId: string): Promise<Player[]> {
     const response = await this.fetchData("/cricket-players", { teamid: teamId });
     return Array.isArray(response) ? response : [];
+  },
+
+  async getPlayerInfo(playerId: string): Promise<PlayerDetail | null> {
+    // In a real implementation, this would fetch detailed player info
+    // For now, we'll create a simplified version based on player data
+    try {
+      // This is a placeholder. In a real app, we would call a specific API endpoint
+      const players = await this.fetchData("/cricket-players", { playerid: playerId });
+      if (Array.isArray(players) && players.length > 0) {
+        const player = players[0];
+        return {
+          id: player.id,
+          name: player.title,
+          image: player.image,
+          role: player.Role || "Cricketer",
+          battingStyle: "Right Handed", // Placeholder
+          bowlingStyle: "Medium Fast", // Placeholder
+          country: "International", // Placeholder
+          dateOfBirth: "1990-01-01", // Placeholder
+          stats: {
+            matches: 150,
+            runs: 5000,
+            wickets: 20,
+            highestScore: "100*",
+            average: 45.5
+          }
+        };
+      }
+      return null;
+    } catch (error) {
+      console.error("Error fetching player info:", error);
+      return null;
+    }
   },
 
   async getSeries(): Promise<Series[]> {

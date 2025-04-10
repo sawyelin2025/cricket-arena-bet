@@ -12,6 +12,7 @@ interface TeamLogoProps {
 
 export default function TeamLogo({ teamId, teamName, logo, size = "md", className = "" }: TeamLogoProps) {
   const [teamLogo, setTeamLogo] = useState<string | undefined>(logo);
+  const [isLoading, setIsLoading] = useState<boolean>(!!teamId && !logo);
   
   useEffect(() => {
     // If logo is already provided, don't fetch
@@ -22,6 +23,7 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
     
     // If teamId is provided, fetch the logo
     if (teamId) {
+      setIsLoading(true);
       const fetchLogo = async () => {
         try {
           const logoUrl = await cricketAPI.getTeamLogo(teamId);
@@ -30,6 +32,8 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
           }
         } catch (error) {
           console.error("Error fetching team logo:", error);
+        } finally {
+          setIsLoading(false);
         }
       };
       
@@ -42,7 +46,9 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
   
   return (
     <div className={`${sizeClass} ${className} overflow-hidden`}>
-      {teamLogo ? (
+      {isLoading ? (
+        <div className="w-full h-full bg-muted animate-pulse rounded-full"></div>
+      ) : teamLogo ? (
         <img src={teamLogo} alt={teamName} className="w-full h-full object-contain" />
       ) : (
         <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">

@@ -26,7 +26,7 @@ export default function PlayerCard({ player, index = 0, groupIndex = 0 }: Player
             </AvatarFallback>
           </Avatar>
           <h3 className="font-semibold text-center">{player.title}</h3>
-          <p className="text-sm text-muted-foreground">{player.Role}</p>
+          <p className="text-sm text-muted-foreground">{player.Role || player.role || "Player"}</p>
         </CardContent>
       </Card>
     </Link>
