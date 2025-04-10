@@ -1,11 +1,10 @@
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Cricket, Globe, Shield, Trophy, Users } from "lucide-react";
+import { ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users } from "lucide-react";
 import { cricketAPI, LiveMatch, Series } from "@/lib/api";
 
 export default function LandingPage() {
@@ -40,7 +39,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center gap-2">
-              <Cricket className="h-8 w-8" />
+              <Trophy className="h-8 w-8" />
               <span className="font-bold text-xl">Cricket Arena</span>
             </div>
             <div className="flex items-center gap-4">
@@ -313,7 +312,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Cricket className="h-6 w-6 text-cricket-green" />
+                <Trophy className="h-6 w-6 text-cricket-green" />
                 <span className="font-bold text-lg">Cricket Arena</span>
               </div>
               <p className="text-muted-foreground">
