@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -165,29 +164,29 @@ export default function UserDashboard() {
             ) : liveMatches.length > 0 ? (
               <div className="space-y-4">
                 {liveMatches.map((match) => (
-                  <Link key={match.match_id} to={`/user/live`}>
+                  <Link key={match.matchId} to={`/user/live`}>
                     <Card className="hover:shadow-md transition-all border-l-4 border-amber-500 group">
                       <CardContent className="p-4">
                         <div className="flex flex-col space-y-4">
                           <div className="flex justify-between items-center">
-                            <span className="text-sm font-medium">{match.series_name}</span>
+                            <span className="text-sm font-medium">{match.seriesName}</span>
                             <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">Live</span>
                           </div>
                           
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 transition-transform group-hover:scale-110">
-                                {match.team1.logo ? (
-                                  <img src={match.team1.logo} alt={match.team1.name} className="w-full h-full object-contain" />
+                                {match.teamOne.logo ? (
+                                  <img src={match.teamOne.logo} alt={match.teamOne.name} className="w-full h-full object-contain" />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                                    <span className="text-xs">{match.team1.name.substring(0, 2)}</span>
+                                    <span className="text-xs">{match.teamOne.name.substring(0, 2)}</span>
                                   </div>
                                 )}
                               </div>
                               <div>
-                                <p className="font-medium">{match.team1.name}</p>
-                                <p className="text-sm font-mono">{match.team1.score}</p>
+                                <p className="font-medium">{match.teamOne.name}</p>
+                                <p className="text-sm font-mono">{match.teamOne.score}</p>
                               </div>
                             </div>
                             
@@ -201,17 +200,17 @@ export default function UserDashboard() {
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 transition-transform group-hover:scale-110">
-                                {match.team2.logo ? (
-                                  <img src={match.team2.logo} alt={match.team2.name} className="w-full h-full object-contain" />
+                                {match.teamTwo.logo ? (
+                                  <img src={match.teamTwo.logo} alt={match.teamTwo.name} className="w-full h-full object-contain" />
                                 ) : (
                                   <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
-                                    <span className="text-xs">{match.team2.name.substring(0, 2)}</span>
+                                    <span className="text-xs">{match.teamTwo.name.substring(0, 2)}</span>
                                   </div>
                                 )}
                               </div>
                               <div>
-                                <p className="font-medium">{match.team2.name}</p>
-                                <p className="text-sm font-mono">{match.team2.score}</p>
+                                <p className="font-medium">{match.teamTwo.name}</p>
+                                <p className="text-sm font-mono">{match.teamTwo.score}</p>
                               </div>
                             </div>
                             
@@ -222,26 +221,26 @@ export default function UserDashboard() {
                             </div>
                           </div>
                           
-                          <div className="text-sm text-amber-500 font-medium">{match.summary}</div>
+                          <div className="text-sm text-amber-500 font-medium">{match.matchStatus}</div>
                           
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1">
                               <MapPin className="h-3 w-3" />
-                              <span>{match.venue}</span>
+                              <span>{match.matchVenue}</span>
                             </div>
                             <div className="flex items-center gap-1">
                               <Clock className="h-3 w-3" />
-                              <span>{formatMatchTime(match.date)}</span>
+                              <span>{match.matchDate} {match.matchTime}</span>
                             </div>
                           </div>
                           
                           <div className="md:hidden grid grid-cols-2 gap-2">
                             <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
-                              <span className="text-xs mr-1">{match.team1.name}</span>
+                              <span className="text-xs mr-1">{match.teamOne.name}</span>
                               <span className="text-xs font-bold">1.85</span>
                             </Button>
                             <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
-                              <span className="text-xs mr-1">{match.team2.name}</span>
+                              <span className="text-xs mr-1">{match.teamTwo.name}</span>
                               <span className="text-xs font-bold">2.10</span>
                             </Button>
                           </div>

@@ -1,0 +1,56 @@
+
+import { useEffect, useState } from "react";
+import { cricketAPI } from "@/lib/api";
+
+interface TeamLogoProps {
+  teamId?: string;
+  teamName: string;
+  logo?: string;
+  size?: "sm" | "md" | "lg";
+  className?: string;
+}
+
+export default function TeamLogo({ teamId, teamName, logo, size = "md", className = "" }: TeamLogoProps) {
+  const [teamLogo, setTeamLogo] = useState<string | undefined>(logo);
+  
+  useEffect(() => {
+    // If logo is already provided, don't fetch
+    if (logo) {
+      setTeamLogo(logo);
+      return;
+    }
+    
+    // If teamId is provided, fetch the logo
+    if (teamId) {
+      const fetchLogo = async () => {
+        try {
+          const logoUrl = await cricketAPI.getTeamLogo(teamId);
+          if (logoUrl) {
+            setTeamLogo(logoUrl);
+          }
+        } catch (error) {
+          console.error("Error fetching team logo:", error);
+        }
+      };
+      
+      fetchLogo();
+    }
+  }, [teamId, logo]);
+
+  // Get the size class
+  const sizeClass = size === "sm" ? "w-8 h-8" : size === "lg" ? "w-16 h-16" : "w-12 h-12";
+  
+  return (
+    <div className={`${sizeClass} ${className} overflow-hidden`}>
+      {teamLogo ? (
+        <img src={teamLogo} alt={teamName} className="w-full h-full object-contain" />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+          <span className={size === "sm" ? "text-xs" : size === "lg" ? "text-lg" : "text-base"}>
+            {teamName.substring(0, 2)}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}

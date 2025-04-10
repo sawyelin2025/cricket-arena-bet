@@ -29,8 +29,8 @@ export default function AdminMatches() {
   }, []);
 
   const filteredMatches = liveMatches.filter(match => 
-    match.match_title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    match.series_name.toLowerCase().includes(searchQuery.toLowerCase())
+    match.matchTitle.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    match.seriesName?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   const refreshMatches = async () => {
@@ -97,13 +97,13 @@ export default function AdminMatches() {
           ) : filteredMatches.length > 0 ? (
             <div className="space-y-4">
               {filteredMatches.map((match) => (
-                <Card key={match.match_id}>
+                <Card key={match.matchId}>
                   <CardHeader className="pb-2">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-lg">{match.match_title}</CardTitle>
+                      <CardTitle className="text-lg">{match.matchTitle}</CardTitle>
                       <Badge variant="secondary">Live</Badge>
                     </div>
-                    <CardDescription>{match.series_name}</CardDescription>
+                    <CardDescription>{match.seriesName}</CardDescription>
                   </CardHeader>
                   <CardContent>
                     <div className="space-y-4">
@@ -112,17 +112,17 @@ export default function AdminMatches() {
                           <p className="text-sm font-medium mb-1">Team 1</p>
                           <div className="flex items-center space-x-2">
                             <div className="w-8 h-8">
-                              {match.team1.logo ? (
-                                <img src={match.team1.logo} alt={match.team1.name} className="w-full h-full object-contain" />
+                              {match.teamOne.logo ? (
+                                <img src={match.teamOne.logo} alt={match.teamOne.name} className="w-full h-full object-contain" />
                               ) : (
                                 <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                                  <span className="text-xs">{match.team1.name.substring(0, 2)}</span>
+                                  <span className="text-xs">{match.teamOne.name.substring(0, 2)}</span>
                                 </div>
                               )}
                             </div>
                             <div>
-                              <p className="font-medium">{match.team1.name}</p>
-                              <p className="text-sm font-mono">{match.team1.score}</p>
+                              <p className="font-medium">{match.teamOne.name}</p>
+                              <p className="text-sm font-mono">{match.teamOne.score}</p>
                             </div>
                           </div>
                         </div>
@@ -131,17 +131,17 @@ export default function AdminMatches() {
                           <p className="text-sm font-medium mb-1">Team 2</p>
                           <div className="flex items-center space-x-2">
                             <div className="w-8 h-8">
-                              {match.team2.logo ? (
-                                <img src={match.team2.logo} alt={match.team2.name} className="w-full h-full object-contain" />
+                              {match.teamTwo.logo ? (
+                                <img src={match.teamTwo.logo} alt={match.teamTwo.name} className="w-full h-full object-contain" />
                               ) : (
                                 <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-                                  <span className="text-xs">{match.team2.name.substring(0, 2)}</span>
+                                  <span className="text-xs">{match.teamTwo.name.substring(0, 2)}</span>
                                 </div>
                               )}
                             </div>
                             <div>
-                              <p className="font-medium">{match.team2.name}</p>
-                              <p className="text-sm font-mono">{match.team2.score}</p>
+                              <p className="font-medium">{match.teamTwo.name}</p>
+                              <p className="text-sm font-mono">{match.teamTwo.score}</p>
                             </div>
                           </div>
                         </div>
@@ -149,7 +149,7 @@ export default function AdminMatches() {
                       
                       <div className="flex items-center justify-between">
                         <p className="text-sm text-muted-foreground">
-                          {match.venue} | {new Date(match.date).toLocaleString()}
+                          {match.matchVenue} | {match.matchDate} {match.matchTime}
                         </p>
                         <Button variant="outline" size="sm" className="gap-1">
                           <Edit className="h-3.5 w-3.5" />

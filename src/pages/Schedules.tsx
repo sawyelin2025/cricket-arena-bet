@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,11 +13,16 @@ const groupMatchesByDate = (matches: ScheduledMatch[]) => {
   
   matches.forEach(match => {
     try {
-      const date = format(parseISO(match.date), 'yyyy-MM-dd');
-      if (!groups[date]) {
-        groups[date] = [];
+      // Use matchDate if available, otherwise date
+      const dateStr = match.matchDate || match.date || "";
+      // Simple date parsing - in a real app, you'd want more robust parsing
+      const date = dateStr ? new Date(dateStr) : new Date();
+      const formattedDate = format(date, 'yyyy-MM-dd');
+      
+      if (!groups[formattedDate]) {
+        groups[formattedDate] = [];
       }
-      groups[date].push(match);
+      groups[formattedDate].push(match);
     } catch (error) {
       console.error("Date parsing error:", error);
     }
@@ -27,7 +31,7 @@ const groupMatchesByDate = (matches: ScheduledMatch[]) => {
   return Object.entries(groups)
     .map(([date, matches]) => ({
       date,
-      formattedDate: format(parseISO(date), 'EEEE, MMMM d, yyyy'),
+      formattedDate: format(new Date(date), 'EEEE, MMMM d, yyyy'),
       matches
     }))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -50,16 +54,10 @@ export default function Schedules() {
         const matches = await cricketAPI.getSchedule();
         setAllMatches(matches);
         
-        // Fetch format-specific matches
-        const [t20Data, odiData, testData] = await Promise.all([
-          cricketAPI.getMatchesByFormat("t20"),
-          cricketAPI.getMatchesByFormat("odi"),
-          cricketAPI.getMatchesByFormat("test")
-        ]);
-        
-        setT20Matches(t20Data);
-        setOdiMatches(odiData);
-        setTestMatches(testData);
+        // Filter matches by format
+        setT20Matches(matches.filter(match => match.matchFormat?.toLowerCase().includes('t20')));
+        setOdiMatches(matches.filter(match => match.matchFormat?.toLowerCase().includes('odi')));
+        setTestMatches(matches.filter(match => match.matchFormat?.toLowerCase().includes('test')));
       } catch (error) {
         console.error("Error fetching schedule:", error);
       } finally {
@@ -135,36 +133,27 @@ export default function Schedules() {
                     <AccordionContent>
                       <div className="space-y-3 p-4">
                         {group.matches.map((match) => (
-                          <Link to={`/user/matches/${match.match_id}`} key={match.match_id}>
+                          <Link to={`/user/matches/${match.matchId}`} key={match.matchId}>
                             <Card className="match-card overflow-hidden hover:shadow-md transition-all">
                               <CardHeader className="py-3 px-4">
                                 <div className="flex justify-between items-center">
-                                  <p className="text-sm font-medium">{match.series_name}</p>
+                                  <p className="text-sm font-medium">{match.seriesName}</p>
                                   <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                                    {match.match_format}
+                                    {match.matchFormat}
                                   </span>
                                 </div>
-                                <CardTitle className="text-base">{match.match_title}</CardTitle>
+                                <CardTitle className="text-base">{match.matchTitle}</CardTitle>
                               </CardHeader>
                               <CardContent className="py-3 px-4">
                                 <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <span className="text-sm">{match.venue}</span>
+                                    <span className="text-sm">{match.matchVenue || match.venue}</span>
                                   </div>
                                   <div className="flex items-center gap-2 text-sm">
                                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                                     <span>
-                                      {(() => {
-                                        try {
-                                          return format(
-                                            parseISO(match.date),
-                                            'h:mm a'
-                                          );
-                                        } catch (e) {
-                                          return match.date;
-                                        }
-                                      })()}
+                                      {match.matchTime || "TBA"}
                                     </span>
                                   </div>
                                 </div>
@@ -215,36 +204,27 @@ export default function Schedules() {
                     <AccordionContent>
                       <div className="space-y-3 p-4">
                         {group.matches.map((match) => (
-                          <Link to={`/user/matches/${match.match_id}`} key={match.match_id}>
+                          <Link to={`/user/matches/${match.matchId}`} key={match.matchId}>
                             <Card className="match-card overflow-hidden hover:shadow-md transition-all">
                               <CardHeader className="py-3 px-4">
                                 <div className="flex justify-between items-center">
-                                  <p className="text-sm font-medium">{match.series_name}</p>
+                                  <p className="text-sm font-medium">{match.seriesName}</p>
                                   <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                                    {match.match_format}
+                                    {match.matchFormat}
                                   </span>
                                 </div>
-                                <CardTitle className="text-base">{match.match_title}</CardTitle>
+                                <CardTitle className="text-base">{match.matchTitle}</CardTitle>
                               </CardHeader>
                               <CardContent className="py-3 px-4">
                                 <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <span className="text-sm">{match.venue}</span>
+                                    <span className="text-sm">{match.matchVenue || match.venue}</span>
                                   </div>
                                   <div className="flex items-center gap-2 text-sm">
                                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                                     <span>
-                                      {(() => {
-                                        try {
-                                          return format(
-                                            parseISO(match.date),
-                                            'h:mm a'
-                                          );
-                                        } catch (e) {
-                                          return match.date;
-                                        }
-                                      })()}
+                                      {match.matchTime || "TBA"}
                                     </span>
                                   </div>
                                 </div>
@@ -294,36 +274,27 @@ export default function Schedules() {
                     <AccordionContent>
                       <div className="space-y-3 p-4">
                         {group.matches.map((match) => (
-                          <Link to={`/user/matches/${match.match_id}`} key={match.match_id}>
+                          <Link to={`/user/matches/${match.matchId}`} key={match.matchId}>
                             <Card className="match-card overflow-hidden hover:shadow-md transition-all">
                               <CardHeader className="py-3 px-4">
                                 <div className="flex justify-between items-center">
-                                  <p className="text-sm font-medium">{match.series_name}</p>
+                                  <p className="text-sm font-medium">{match.seriesName}</p>
                                   <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                                    {match.match_format}
+                                    {match.matchFormat}
                                   </span>
                                 </div>
-                                <CardTitle className="text-base">{match.match_title}</CardTitle>
+                                <CardTitle className="text-base">{match.matchTitle}</CardTitle>
                               </CardHeader>
                               <CardContent className="py-3 px-4">
                                 <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <span className="text-sm">{match.venue}</span>
+                                    <span className="text-sm">{match.matchVenue || match.venue}</span>
                                   </div>
                                   <div className="flex items-center gap-2 text-sm">
                                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                                     <span>
-                                      {(() => {
-                                        try {
-                                          return format(
-                                            parseISO(match.date),
-                                            'h:mm a'
-                                          );
-                                        } catch (e) {
-                                          return match.date;
-                                        }
-                                      })()}
+                                      {match.matchTime || "TBA"}
                                     </span>
                                   </div>
                                 </div>
@@ -373,36 +344,27 @@ export default function Schedules() {
                     <AccordionContent>
                       <div className="space-y-3 p-4">
                         {group.matches.map((match) => (
-                          <Link to={`/user/matches/${match.match_id}`} key={match.match_id}>
+                          <Link to={`/user/matches/${match.matchId}`} key={match.matchId}>
                             <Card className="match-card overflow-hidden hover:shadow-md transition-all">
                               <CardHeader className="py-3 px-4">
                                 <div className="flex justify-between items-center">
-                                  <p className="text-sm font-medium">{match.series_name}</p>
+                                  <p className="text-sm font-medium">{match.seriesName}</p>
                                   <span className="text-xs bg-muted px-2 py-0.5 rounded-full">
-                                    {match.match_format}
+                                    {match.matchFormat}
                                   </span>
                                 </div>
-                                <CardTitle className="text-base">{match.match_title}</CardTitle>
+                                <CardTitle className="text-base">{match.matchTitle}</CardTitle>
                               </CardHeader>
                               <CardContent className="py-3 px-4">
                                 <div className="flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
                                   <div className="flex items-center gap-2">
                                     <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
-                                    <span className="text-sm">{match.venue}</span>
+                                    <span className="text-sm">{match.matchVenue || match.venue}</span>
                                   </div>
                                   <div className="flex items-center gap-2 text-sm">
                                     <Clock className="h-3.5 w-3.5 text-muted-foreground" />
                                     <span>
-                                      {(() => {
-                                        try {
-                                          return format(
-                                            parseISO(match.date),
-                                            'h:mm a'
-                                          );
-                                        } catch (e) {
-                                          return match.date;
-                                        }
-                                      })()}
+                                      {match.matchTime || "TBA"}
                                     </span>
                                   </div>
                                 </div>

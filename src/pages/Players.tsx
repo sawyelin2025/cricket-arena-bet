@@ -116,21 +116,21 @@ export default function Players() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {players.map((player, playerIndex) => (
                     <Link 
-                      to={`/user/players/${player.id || player.player_id}`} 
-                      key={player.id || player.player_id || playerIndex}
+                      to={`/user/players/${player.id}`} 
+                      key={player.id || playerIndex}
                       className="animate-fade-in"
                       style={{ animationDelay: `${(groupIndex * 0.1) + (playerIndex * 0.05)}s` }}
                     >
                       <Card className="match-card h-full hover:shadow-md transition-all">
                         <CardContent className="p-4 flex flex-col items-center">
                           <Avatar className="w-20 h-20 mb-3">
-                            <AvatarImage src={player.image} alt={player.title || player.name} />
+                            <AvatarImage src={player.image} alt={player.title} />
                             <AvatarFallback className="bg-cricket-blue text-white text-lg">
-                              {(player.title || player.name || "").split(' ').map(n => n[0]).join('')}
+                              {(player.title || "").split(' ').map(n => n[0]).join('')}
                             </AvatarFallback>
                           </Avatar>
-                          <h3 className="font-semibold text-center">{player.title || player.name}</h3>
-                          <p className="text-sm text-muted-foreground">{player.Role || player.role}</p>
+                          <h3 className="font-semibold text-center">{player.title}</h3>
+                          <p className="text-sm text-muted-foreground">{player.Role}</p>
                         </CardContent>
                       </Card>
                     </Link>
