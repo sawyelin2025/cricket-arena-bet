@@ -14,6 +14,8 @@ import Schedules from "./pages/Schedules";
 import Series from "./pages/Series";
 import Teams from "./pages/Teams";
 import Players from "./pages/Players";
+import PlayerDetails from "./pages/PlayerDetails";
+import MatchDetails from "./pages/MatchDetails";
 import NotFound from "./pages/NotFound";
 import WalletPage from "./pages/Wallet";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -49,6 +51,8 @@ const App = () => (
           <Route path="/user/series/:seriesId" element={<MainLayout><Series /></MainLayout>} />
           <Route path="/user/teams" element={<MainLayout><Teams /></MainLayout>} />
           <Route path="/user/teams/:teamId" element={<MainLayout><Players /></MainLayout>} />
+          <Route path="/user/players/:playerId" element={<MainLayout><PlayerDetails /></MainLayout>} />
+          <Route path="/user/matches/:matchId" element={<MainLayout><MatchDetails /></MainLayout>} />
           <Route path="/user/wallet" element={<MainLayout><WalletPage /></MainLayout>} />
           
           {/* Admin Routes */}

@@ -107,4 +107,43 @@
       transform: translateY(0);
     }
   }
+  
+  /* Team logo carousel animation */
+  .animate-carousel {
+    animation: scroll 40s linear infinite;
+  }
+  
+  @keyframes scroll {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(calc(-100% + 100vw));
+    }
+  }
+  
+  /* Pulse animation for live indicator */
+  .animate-pulse-red {
+    animation: pulsered 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+  
+  @keyframes pulsered {
+    0%, 100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.5;
+    }
+  }
+  
+  /* Hover animation for cards */
+  .match-card {
+    transition: all 0.3s ease;
+  }
+  
+  .match-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  }
 }
+

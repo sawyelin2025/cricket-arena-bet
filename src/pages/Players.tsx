@@ -1,12 +1,11 @@
 
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
 import { cricketAPI, Player, Team } from "@/lib/api";
 
 export default function Players() {
@@ -21,12 +20,12 @@ export default function Players() {
       
       try {
         const [playersData, teamsData] = await Promise.all([
-          cricketAPI.getPlayers(parseInt(teamId)),
+          cricketAPI.getPlayers(teamId),
           cricketAPI.getTeams()
         ]);
         
         setPlayers(playersData);
-        const currentTeam = teamsData.find(t => t.id === parseInt(teamId));
+        const currentTeam = teamsData.find(t => t.id === teamId);
         if (currentTeam) {
           setTeam(currentTeam);
         }
@@ -60,7 +59,7 @@ export default function Players() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Link to="/teams">
+        <Link to="/user/teams">
           <Button variant="outline" size="icon">
             <ArrowLeft className="h-4 w-4" />
           </Button>
@@ -102,18 +101,20 @@ export default function Players() {
                 <h2 className="text-xl font-semibold mb-4 text-cricket-green dark:text-cricket-accent">{role}s</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                   {players.map((player) => (
-                    <Card key={player.player_id} className="match-card h-full hover:shadow-md transition-all">
-                      <CardContent className="p-4 flex flex-col items-center">
-                        <Avatar className="w-20 h-20 mb-3">
-                          <AvatarImage src={player.image} alt={player.name} />
-                          <AvatarFallback className="bg-cricket-blue text-white text-lg">
-                            {player.name.split(' ').map(n => n[0]).join('')}
-                          </AvatarFallback>
-                        </Avatar>
-                        <h3 className="font-semibold text-center">{player.name}</h3>
-                        <p className="text-sm text-muted-foreground">{player.role}</p>
-                      </CardContent>
-                    </Card>
+                    <Link to={`/user/players/${player.player_id}`} key={player.player_id}>
+                      <Card className="match-card h-full hover:shadow-md transition-all">
+                        <CardContent className="p-4 flex flex-col items-center">
+                          <Avatar className="w-20 h-20 mb-3">
+                            <AvatarImage src={player.image} alt={player.name} />
+                            <AvatarFallback className="bg-cricket-blue text-white text-lg">
+                              {player.name.split(' ').map(n => n[0]).join('')}
+                            </AvatarFallback>
+                          </Avatar>
+                          <h3 className="font-semibold text-center">{player.name}</h3>
+                          <p className="text-sm text-muted-foreground">{player.role}</p>
+                        </CardContent>
+                      </Card>
+                    </Link>
                   ))}
                 </div>
               </div>
