@@ -1,27 +1,34 @@
-import { useState, useEffect } from "react";
+
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users } from "lucide-react";
-import { cricketAPI, LiveMatch, Series } from "@/lib/api";
+import { BadgePercent, Coins, DollarSign, ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users, TrendingUp, Zap } from "lucide-react";
+import { cricketAPI, LiveMatch, Series, Team } from "@/lib/api";
 
 export default function LandingPage() {
   const [liveMatches, setLiveMatches] = useState<LiveMatch[]>([]);
   const [upcomingSeries, setUpcomingSeries] = useState<Series[]>([]);
+  const [popularTeams, setPopularTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
+  
+  // Ref for the team logo slider
+  const teamLogoSliderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [matchesData, seriesData] = await Promise.all([
+        const [matchesData, seriesData, teamsData] = await Promise.all([
           cricketAPI.getLiveScores(),
-          cricketAPI.getSeries()
+          cricketAPI.getSeries(),
+          cricketAPI.getTeams()
         ]);
         
         setLiveMatches(matchesData.slice(0, 2)); // Just get 2 for the landing page
         setUpcomingSeries(seriesData.filter(s => s.status === "Ongoing").slice(0, 3));
+        setPopularTeams(teamsData);
       } catch (error) {
         console.error("Error fetching landing page data:", error);
       } finally {
@@ -30,12 +37,28 @@ export default function LandingPage() {
     };
 
     fetchData();
+    
+    // Auto-scrolling for team logos
+    const interval = setInterval(() => {
+      if (teamLogoSliderRef.current) {
+        const scrollAmount = 2;
+        teamLogoSliderRef.current.scrollLeft += scrollAmount;
+        
+        // Reset when reaching the end
+        if (teamLogoSliderRef.current.scrollLeft >= 
+            (teamLogoSliderRef.current.scrollWidth - teamLogoSliderRef.current.clientWidth)) {
+          teamLogoSliderRef.current.scrollLeft = 0;
+        }
+      }
+    }, 30);
+    
+    return () => clearInterval(interval);
   }, []);
 
   return (
     <div className="flex min-h-screen flex-col">
       {/* Hero Section with Navbar */}
-      <header className="relative bg-gradient-to-r from-cricket-blue to-cricket-green text-white">
+      <header className="relative bg-gradient-to-r from-blue-600 to-violet-600 text-white">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between py-4">
             <div className="flex items-center gap-2">
@@ -50,22 +73,27 @@ export default function LandingPage() {
                 </Button>
               </Link>
               <Link to="/admin">
-                <Button className="bg-white text-cricket-green hover:bg-white/90">
+                <Button className="bg-white text-violet-600 hover:bg-white/90">
                   Admin Portal
                 </Button>
               </Link>
             </div>
           </div>
           
-          <div className="py-24 text-center">
-            <h1 className="text-4xl md:text-6xl font-bold mb-6">The Ultimate Cricket Betting Platform</h1>
+          <div className="py-20 md:py-24 text-center relative z-10">
+            <div className="absolute inset-0 bg-blue-600 opacity-10 animate-pulse"></div>
+            
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 animate-fade-in">
+              Bet Smarter<span className="text-amber-400">.</span> Win Bigger<span className="text-amber-400">.</span>
+            </h1>
             <p className="text-xl md:text-2xl mb-10 max-w-3xl mx-auto">
-              Real-time scores, match predictions, and betting all in one place
+              Real-time cricket odds, expert predictions, and secure betting all in one place
             </p>
+            
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link to="/user/dashboard">
-                <Button size="lg" className="bg-white text-cricket-green hover:bg-white/90">
-                  Get Started
+                <Button size="lg" className="bg-amber-500 hover:bg-amber-400 text-black font-bold hover:scale-105 transition-transform">
+                  Place Your Bet
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </Link>
@@ -75,6 +103,86 @@ export default function LandingPage() {
                 </Button>
               </Link>
             </div>
+            
+            {/* Betting stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 mt-16 text-center">
+              <div className="bg-white/10 backdrop-blur-sm p-4 rounded-lg">
+                <div className="text-amber-400 mb-2">
+                  <Zap className="w-6 h-6 mx-auto" />
+                </div>
+                <p className="text-3xl font-bold">10K+</p>
+                <p className="text-sm opacity-80">Daily Bets</p>
+              </div>
+              
+              <div className="bg-white/10 backdrop-blur-sm p-4 rounded-lg">
+                <div className="text-amber-400 mb-2">
+                  <Users className="w-6 h-6 mx-auto" />
+                </div>
+                <p className="text-3xl font-bold">50K+</p>
+                <p className="text-sm opacity-80">Active Users</p>
+              </div>
+              
+              <div className="bg-white/10 backdrop-blur-sm p-4 rounded-lg">
+                <div className="text-amber-400 mb-2">
+                  <Coins className="w-6 h-6 mx-auto" />
+                </div>
+                <p className="text-3xl font-bold">₹25M+</p>
+                <p className="text-sm opacity-80">Paid Winnings</p>
+              </div>
+              
+              <div className="bg-white/10 backdrop-blur-sm p-4 rounded-lg">
+                <div className="text-amber-400 mb-2">
+                  <BadgePercent className="w-6 h-6 mx-auto" />
+                </div>
+                <p className="text-3xl font-bold">97%</p>
+                <p className="text-sm opacity-80">Payout Rate</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Team Logo Slider - Animated */}
+        <div className="bg-white/5 backdrop-blur-sm overflow-hidden py-4 mt-6 border-t border-white/10">
+          <div 
+            ref={teamLogoSliderRef}
+            className="flex gap-8 overflow-x-auto no-scrollbar transition-all duration-300 ease-linear"
+            style={{ width: "200%" }}
+          >
+            {loading ? (
+              Array(12).fill(0).map((_, i) => (
+                <div key={i} className="w-16 h-16 rounded-full bg-white/10 flex-shrink-0"></div>
+              ))
+            ) : (
+              <>
+                {popularTeams.map((team) => (
+                  <div key={team.id} className="flex-shrink-0">
+                    <div className="w-16 h-16 bg-white/30 rounded-full p-2">
+                      {team.logo ? (
+                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain rounded-full" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
+                          <span className="text-lg font-bold">{team.name.substring(0, 2)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {/* Duplicate for continuous scrolling */}
+                {popularTeams.map((team) => (
+                  <div key={`dup-${team.id}`} className="flex-shrink-0">
+                    <div className="w-16 h-16 bg-white/30 rounded-full p-2">
+                      {team.logo ? (
+                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain rounded-full" />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
+                          <span className="text-lg font-bold">{team.name.substring(0, 2)}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
           </div>
         </div>
         
@@ -90,47 +198,47 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Features Section */}
+      {/* Betting Features Section */}
       <section className="py-16">
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold">Comprehensive Cricket Coverage</h2>
-            <p className="text-muted-foreground mt-2">Everything you need in one platform</p>
+            <h2 className="text-3xl font-bold">Why Bet With Us</h2>
+            <p className="text-muted-foreground mt-2">Cricket betting reimagined for fans</p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card>
+            <Card className="border-t-4 border-amber-500 hover:shadow-lg transition-all">
               <CardHeader className="text-center">
-                <Globe className="w-12 h-12 mx-auto mb-4 text-cricket-green" />
-                <CardTitle>Global Matches</CardTitle>
+                <DollarSign className="w-12 h-12 mx-auto mb-4 text-amber-500" />
+                <CardTitle>Best Odds</CardTitle>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-muted-foreground">
-                  Coverage of all major cricket tournaments, series, and matches from around the world.
+                  Competitive betting odds across all cricket matches and tournaments to maximize your winnings.
                 </p>
               </CardContent>
             </Card>
             
-            <Card>
+            <Card className="border-t-4 border-blue-500 hover:shadow-lg transition-all">
               <CardHeader className="text-center">
-                <Clock className="w-12 h-12 mx-auto mb-4 text-cricket-blue" />
-                <CardTitle>Real-time Updates</CardTitle>
+                <Clock className="w-12 h-12 mx-auto mb-4 text-blue-500" />
+                <CardTitle>Live Betting</CardTitle>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-muted-foreground">
-                  Live scores, ball-by-ball commentary, and instant notifications for match events.
+                  Place bets during live matches with real-time odds updates and instant bet settlement.
                 </p>
               </CardContent>
             </Card>
             
-            <Card>
+            <Card className="border-t-4 border-violet-500 hover:shadow-lg transition-all">
               <CardHeader className="text-center">
-                <Shield className="w-12 h-12 mx-auto mb-4 text-cricket-accent" />
-                <CardTitle>Secure Betting</CardTitle>
+                <Shield className="w-12 h-12 mx-auto mb-4 text-violet-500" />
+                <CardTitle>Secure Platform</CardTitle>
               </CardHeader>
               <CardContent className="text-center">
                 <p className="text-muted-foreground">
-                  Safe and transparent betting platform with multiple payment options.
+                  Safe and transparent betting platform with multiple payment options and instant withdrawals.
                 </p>
               </CardContent>
             </Card>
@@ -143,7 +251,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold">Live & Upcoming Matches</h2>
-            <p className="text-muted-foreground mt-2">Stay updated with the latest cricket action</p>
+            <p className="text-muted-foreground mt-2">Place your bets on the hottest cricket action</p>
           </div>
           
           <Tabs defaultValue="live" className="max-w-4xl mx-auto">
@@ -165,21 +273,21 @@ export default function LandingPage() {
                 <div className="space-y-4">
                   {liveMatches.map((match) => (
                     <Link to="/user/live" key={match.match_id} className="block">
-                      <Card className="hover:shadow-lg transition-all border-l-4 border-cricket-green">
+                      <Card className="hover:shadow-lg transition-all border-l-4 border-amber-500 overflow-hidden group">
                         <CardContent className="p-4">
                           <div className="flex flex-col space-y-4">
                             <div className="flex justify-between items-center">
                               <span className="text-sm font-medium">{match.series_name}</span>
-                              <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">Live</span>
+                              <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">Live</span>
                             </div>
                             
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8">
+                                <div className="w-12 h-12 transition-transform group-hover:scale-110">
                                   {match.team1.logo ? (
                                     <img src={match.team1.logo} alt={match.team1.name} className="w-full h-full object-contain" />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+                                    <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
                                       <span className="text-xs">{match.team1.name.substring(0, 2)}</span>
                                     </div>
                                   )}
@@ -191,11 +299,11 @@ export default function LandingPage() {
                               </div>
                               
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8">
+                                <div className="w-12 h-12 transition-transform group-hover:scale-110">
                                   {match.team2.logo ? (
                                     <img src={match.team2.logo} alt={match.team2.name} className="w-full h-full object-contain" />
                                   ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+                                    <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
                                       <span className="text-xs">{match.team2.name.substring(0, 2)}</span>
                                     </div>
                                   )}
@@ -207,7 +315,23 @@ export default function LandingPage() {
                               </div>
                             </div>
                             
-                            <p className="text-sm text-cricket-green font-medium">{match.summary}</p>
+                            {/* Betting odds */}
+                            <div className="grid grid-cols-3 gap-2 mt-2">
+                              <Button variant="outline" size="sm" className="group-hover:bg-blue-50 dark:group-hover:bg-blue-950">
+                                <span className="text-xs">Team 1</span>
+                                <span className="ml-auto text-xs font-bold text-green-600">1.85</span>
+                              </Button>
+                              <Button variant="outline" size="sm" className="group-hover:bg-blue-50 dark:group-hover:bg-blue-950">
+                                <span className="text-xs">Draw</span>
+                                <span className="ml-auto text-xs font-bold text-amber-600">3.50</span>
+                              </Button>
+                              <Button variant="outline" size="sm" className="group-hover:bg-blue-50 dark:group-hover:bg-blue-950">
+                                <span className="text-xs">Team 2</span>
+                                <span className="ml-auto text-xs font-bold text-blue-600">2.10</span>
+                              </Button>
+                            </div>
+                            
+                            <p className="text-sm text-amber-500 font-medium">{match.summary}</p>
                           </div>
                         </CardContent>
                       </Card>
@@ -227,7 +351,7 @@ export default function LandingPage() {
                 <Card>
                   <CardContent className="p-6 text-center">
                     <p className="text-muted-foreground py-8">No live matches at the moment</p>
-                    <Link to="/user/schedule" className="text-cricket-blue hover:underline">
+                    <Link to="/user/schedule" className="text-blue-500 hover:underline">
                       Check upcoming matches
                     </Link>
                   </CardContent>
@@ -259,7 +383,7 @@ export default function LandingPage() {
                                 </p>
                               )}
                             </div>
-                            <div className="bg-cricket-green text-white text-xs px-2 py-1 rounded">
+                            <div className="bg-amber-500 text-white text-xs px-2 py-1 rounded">
                               {series.status}
                             </div>
                           </div>
@@ -289,8 +413,52 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Betting Types Section */}
+      <section className="py-16">
+        <div className="container mx-auto px-4">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold">Multiple Ways to Win</h2>
+            <p className="text-muted-foreground mt-2">Diverse betting options for every cricket fan</p>
+          </div>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <Card className="text-center hover:shadow-md transition-all">
+              <CardContent className="pt-6">
+                <TrendingUp className="w-10 h-10 mx-auto mb-4 text-blue-500" />
+                <h3 className="font-bold mb-2">Match Winner</h3>
+                <p className="text-sm text-muted-foreground">Bet on which team will win the match</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center hover:shadow-md transition-all">
+              <CardContent className="pt-6">
+                <Users className="w-10 h-10 mx-auto mb-4 text-violet-500" />
+                <h3 className="font-bold mb-2">Top Batsman</h3>
+                <p className="text-sm text-muted-foreground">Predict the highest scoring batsman</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center hover:shadow-md transition-all">
+              <CardContent className="pt-6">
+                <Award className="w-10 h-10 mx-auto mb-4 text-amber-500" />
+                <h3 className="font-bold mb-2">Tournament Winner</h3>
+                <p className="text-sm text-muted-foreground">Bet on the overall tournament winner</p>
+              </CardContent>
+            </Card>
+            
+            <Card className="text-center hover:shadow-md transition-all">
+              <CardContent className="pt-6">
+                <Zap className="w-10 h-10 mx-auto mb-4 text-red-500" />
+                <h3 className="font-bold mb-2">Live Betting</h3>
+                <p className="text-sm text-muted-foreground">Bet during the game with dynamic odds</p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-r from-cricket-blue to-cricket-green text-white">
+      <section className="py-20 bg-gradient-to-r from-blue-600 to-violet-600 text-white">
         <div className="container mx-auto px-4 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Start Betting?</h2>
           <p className="text-xl mb-8 max-w-2xl mx-auto">
@@ -298,10 +466,25 @@ export default function LandingPage() {
           </p>
           <div className="flex justify-center gap-4">
             <Link to="/user/dashboard">
-              <Button size="lg" className="bg-white text-cricket-green hover:bg-white/90">
+              <Button size="lg" className="bg-amber-500 hover:bg-amber-400 text-black font-bold">
                 Start Betting Now
               </Button>
             </Link>
+          </div>
+          
+          <div className="mt-12 flex flex-wrap justify-center gap-8">
+            <div className="flex items-center gap-2">
+              <Shield className="h-5 w-5 text-amber-400" />
+              <span>Secure Payments</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-amber-400" />
+              <span>Instant Withdrawals</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-amber-400" />
+              <span>24/7 Support</span>
+            </div>
           </div>
         </div>
       </section>
@@ -312,7 +495,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <Trophy className="h-6 w-6 text-cricket-green" />
+                <Trophy className="h-6 w-6 text-amber-500" />
                 <span className="font-bold text-lg">Cricket Arena</span>
               </div>
               <p className="text-muted-foreground">

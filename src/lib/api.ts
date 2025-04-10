@@ -1,13 +1,15 @@
+
 // API endpoints for cricket data
-const API_BASE_URL = "https://cricket-live-data.p.rapidapi.com";
-const API_KEY = "90186d495dmshd4040e716f14ce0p112320jsn92bece3e9acd";
+const API_BASE_URL = "https://api.cricapi.com/v1";
+const API_KEY = "3c909777-8e60-4690-bdc0-536f6a2ac225";
 
 // API response types
 export interface Team {
-  id: number;
+  id: string | number;
   name: string;
   logo?: string;
   score?: string;
+  image?: string;
 }
 
 export interface LiveMatch {
@@ -47,15 +49,36 @@ export interface Player {
   image: string;
 }
 
+export interface ApiInfo {
+  hitsToday: number;
+  hitsLimit: number;
+  credits?: number;
+  server: number;
+  queryTime: number;
+}
+
+export interface CricApiResponse<T> {
+  status: string;
+  data: T;
+  info: ApiInfo;
+}
+
 // API helper functions
-const fetchWithHeaders = async (endpoint: string) => {
+const fetchWithHeaders = async (endpoint: string, params: Record<string, string> = {}) => {
   try {
-    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    const url = new URL(`${API_BASE_URL}${endpoint}`);
+    url.searchParams.append("apikey", API_KEY);
+    
+    // Add additional params
+    Object.entries(params).forEach(([key, value]) => {
+      url.searchParams.append(key, value);
+    });
+    
+    const response = await fetch(url.toString(), {
       headers: {
         "Content-Type": "application/json",
-        "X-RapidAPI-Key": API_KEY,
-        "X-RapidAPI-Host": "cricket-live-data.p.rapidapi.com"
       },
+      cache: "no-store"
     });
 
     if (!response.ok) {
@@ -65,17 +88,67 @@ const fetchWithHeaders = async (endpoint: string) => {
     return await response.json();
   } catch (error) {
     console.error("API fetch error:", error);
-    return { status: "error", response: [] };
+    return { status: "error", data: [] };
   }
+};
+
+// Transform API responses to our application models
+const transformLiveMatches = (apiData: any[]): LiveMatch[] => {
+  return apiData.map(match => {
+    const teams = match.teams || [];
+    const score = match.score || [];
+    
+    return {
+      match_id: match.id,
+      series_name: match.name.split(',')[0],
+      match_title: match.name,
+      venue: match.venue,
+      date: match.dateTimeGMT,
+      team1: {
+        id: 1,
+        name: teams[0] || "Team 1",
+        score: score[0] ? `${score[0].r}-${score[0].w} (${score[0].o})` : undefined
+      },
+      team2: {
+        id: 2,
+        name: teams[1] || "Team 2",
+        score: score[1] ? `${score[1].r}-${score[1].w} (${score[1].o})` : undefined
+      },
+      status: match.status,
+      summary: match.status
+    };
+  });
+};
+
+const transformSchedule = (apiData: any[]): ScheduledMatch[] => {
+  return apiData.map(match => ({
+    match_id: match.id,
+    series_name: match.name.split(',')[0],
+    match_title: match.name,
+    venue: match.venue,
+    match_format: match.matchType,
+    date: match.dateTimeGMT,
+    status: match.status
+  }));
+};
+
+const transformSeries = (apiData: any[]): Series[] => {
+  return apiData.map(series => ({
+    series_id: series.id,
+    name: series.name,
+    start_date: series.startDate,
+    end_date: series.endDate,
+    status: series.matches > 0 ? "Ongoing" : "Upcoming"
+  }));
 };
 
 // API functions with real API calls and fallback to mock data
 export const cricketAPI = {
   getLiveScores: async (): Promise<LiveMatch[]> => {
     try {
-      const data = await fetchWithHeaders("/cricket-livescores");
-      if (data.status === "success" && data.response) {
-        return data.response;
+      const data = await fetchWithHeaders("/currentMatches", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        return transformLiveMatches(data.data);
       }
       return mockLiveMatches;
     } catch (error) {
@@ -86,9 +159,9 @@ export const cricketAPI = {
   
   getSchedule: async (): Promise<ScheduledMatch[]> => {
     try {
-      const data = await fetchWithHeaders("/cricket-schedule");
-      if (data.status === "success" && data.response) {
-        return data.response;
+      const data = await fetchWithHeaders("/matches", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        return transformSchedule(data.data);
       }
       return mockSchedule;
     } catch (error) {
@@ -99,9 +172,12 @@ export const cricketAPI = {
   
   getUpcomingMatches: async (): Promise<ScheduledMatch[]> => {
     try {
-      const data = await fetchWithHeaders("/cricket-matches-upcoming");
-      if (data.status === "success" && data.response) {
-        return data.response;
+      const data = await fetchWithHeaders("/matches", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        // Filter only upcoming matches
+        const upcomingMatches = data.data.filter((match: any) => 
+          match.status.toLowerCase().includes("not started"));
+        return transformSchedule(upcomingMatches);
       }
       return mockSchedule;
     } catch (error) {
@@ -112,9 +188,9 @@ export const cricketAPI = {
   
   getSeries: async (): Promise<Series[]> => {
     try {
-      const data = await fetchWithHeaders("/cricket-series");
-      if (data.status === "success" && data.response) {
-        return data.response;
+      const data = await fetchWithHeaders("/series", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        return transformSeries(data.data);
       }
       return mockSeries;
     } catch (error) {
@@ -125,9 +201,14 @@ export const cricketAPI = {
   
   getTeams: async (): Promise<Team[]> => {
     try {
-      const data = await fetchWithHeaders("/cricket-teams");
-      if (data.status === "success" && data.response) {
-        return data.response;
+      // Using countries API as a proxy for teams since it gives flags
+      const data = await fetchWithHeaders("/countries", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        return data.data.map((country: any) => ({
+          id: country.id,
+          name: country.name,
+          logo: country.genericFlag
+        })).slice(0, 12); // Limit to first 12 countries
       }
       return mockTeams;
     } catch (error) {
@@ -136,11 +217,17 @@ export const cricketAPI = {
     }
   },
   
-  getPlayers: async (teamId: number): Promise<Player[]> => {
+  getPlayers: async (teamId: number | string): Promise<Player[]> => {
     try {
-      const data = await fetchWithHeaders(`/cricket-players?teamid=${teamId}`);
-      if (data.status === "success" && data.response) {
-        return data.response;
+      const data = await fetchWithHeaders("/players", { offset: "0" });
+      if (data.status === "success" && data.data) {
+        // Filter by country if necessary
+        return data.data.slice(0, 10).map((player: any) => ({
+          player_id: player.id,
+          name: player.name,
+          role: "Player",
+          image: `https://via.placeholder.com/150?text=${encodeURIComponent(player.name.substring(0, 2))}`
+        }));
       }
       return mockPlayers;
     } catch (error) {
@@ -149,138 +236,155 @@ export const cricketAPI = {
     }
   },
   
-  getTeamLogo: async (teamId: number): Promise<string> => {
+  getPlayerInfo: async (playerId: string): Promise<any> => {
     try {
-      const data = await fetchWithHeaders(`/cricket-teamlogo?teamid=${teamId}`);
-      if (data.status === "success" && data.response && data.response.teamlogo) {
-        return data.response.teamlogo;
+      const data = await fetchWithHeaders("/players_info", { id: playerId });
+      if (data.status === "success" && data.data) {
+        return data.data;
       }
-      return "https://example.com/team-logo.png";
+      return null;
     } catch (error) {
-      console.error("Error fetching team logo:", error);
-      return "https://example.com/team-logo.png";
+      console.error("Error fetching player info:", error);
+      return null;
     }
   }
 };
 
-// Mock data for development fallback
+// Mock data for development and fallback
 const mockLiveMatches: LiveMatch[] = [
   {
-    match_id: "12345",
-    series_name: "Indian Premier League 2025",
-    match_title: "CSK vs RCB",
-    venue: "Chennai",
+    match_id: "115104",
+    series_name: "INDIAN PREMIER LEAGUE 2025",
+    match_title: "Gujarat Titans vs Rajasthan Royals, 23rd Match",
+    venue: "Ahmedabad, Narendra Modi Stadium",
     date: "2025-04-10T14:00:00Z",
     team1: {
       id: 1,
-      name: "Chennai Super Kings",
-      score: "157/4 (17.1)",
-      logo: "https://example.com/csk.png"
+      name: "Gujarat Titans",
+      score: "217-6 (20 Ovs)",
+      logo: "https://via.placeholder.com/150?text=GT"
     },
     team2: {
       id: 2,
-      name: "Royal Challengers Bangalore",
-      score: "140/6 (18)",
-      logo: "https://example.com/rcb.png"
+      name: "Rajasthan Royals",
+      score: "68-4 (7.4 Ovs)",
+      logo: "https://via.placeholder.com/150?text=RR"
     },
     status: "Live",
-    summary: "CSK need 18 runs in 17 balls"
+    summary: "Rajasthan Royals need 150 runs in 74 balls"
   },
   {
-    match_id: "12346",
-    series_name: "Indian Premier League 2025",
-    match_title: "MI vs KKR",
-    venue: "Mumbai",
+    match_id: "115105",
+    series_name: "INDIAN PREMIER LEAGUE 2025",
+    match_title: "Chennai Super Kings vs Mumbai Indians, 24th Match",
+    venue: "Chennai, MA Chidambaram Stadium",
     date: "2025-04-10T14:00:00Z",
     team1: {
       id: 3,
-      name: "Mumbai Indians",
-      score: "120/3 (15.0)",
-      logo: "https://example.com/mi.png"
+      name: "Chennai Super Kings",
+      score: "185-4 (18.0 Ovs)",
+      logo: "https://via.placeholder.com/150?text=CSK"
     },
     team2: {
       id: 4,
-      name: "Kolkata Knight Riders",
-      score: "165/8 (20.0)",
-      logo: "https://example.com/kkr.png"
+      name: "Mumbai Indians",
+      score: "120-6 (15.0 Ovs)",
+      logo: "https://via.placeholder.com/150?text=MI"
     },
     status: "Live",
-    summary: "MI need 46 runs in 30 balls"
+    summary: "Mumbai Indians need 66 runs in 30 balls"
   }
 ];
 
 const mockSchedule: ScheduledMatch[] = [
   {
-    match_id: "54321",
-    series_name: "IPL 2025",
-    match_title: "MI vs DC",
-    venue: "Mumbai",
+    match_id: "117470",
+    series_name: "HONG KONG T20I QUADRANGULAR SERIES, 2025",
+    match_title: "Hong Kong vs Qatar, 4th Match",
+    venue: "Mong Kok, Mission Road Ground",
     match_format: "T20",
-    date: "2025-04-12T18:30:00Z",
+    date: "2025-04-10T05:30:00Z",
     status: "Scheduled"
   },
   {
-    match_id: "54322",
-    series_name: "IPL 2025",
-    match_title: "RR vs PBKS",
-    venue: "Jaipur",
+    match_id: "117467",
+    series_name: "HONG KONG T20I QUADRANGULAR SERIES, 2025",
+    match_title: "Kuwait vs Nepal, 3rd Match",
+    venue: "Mong Kok, Mission Road Ground",
     match_format: "T20",
-    date: "2025-04-13T14:30:00Z",
+    date: "2025-04-10T01:00:00Z",
     status: "Scheduled"
   }
 ];
 
 const mockSeries: Series[] = [
   {
-    series_id: "1001",
+    series_id: "9237",
     name: "Indian Premier League 2025",
-    start_date: "2025-04-01",
-    end_date: "2025-05-31",
+    start_date: "2025-03-22",
+    end_date: "2025-05-25",
     status: "Ongoing"
   },
   {
-    series_id: "1002",
-    name: "T20 World Cup 2024",
-    status: "Completed"
+    series_id: "9647",
+    name: "HONG KONG T20I QUADRANGULAR SERIES, 2025",
+    start_date: "2025-04-08",
+    end_date: "2025-04-13",
+    status: "Ongoing"
   },
   {
-    series_id: "1003",
-    name: "India vs Australia Test Series",
-    start_date: "2025-06-15",
-    end_date: "2025-07-20",
-    status: "Upcoming"
+    series_id: "9360",
+    name: "County Championship Division One 2025",
+    start_date: "2025-04-04",
+    end_date: "2025-09-27",
+    status: "Ongoing"
   }
 ];
 
 const mockTeams = [
   {
-    id: 1,
-    name: "Chennai Super Kings",
-    logo: "https://example.com/csk.png"
+    id: "in",
+    name: "India",
+    logo: "https://cdorg.b-cdn.net/flags/generic/IN.svg"
   },
   {
-    id: 2,
-    name: "Mumbai Indians",
-    logo: "https://example.com/mi.png"
+    id: "au",
+    name: "Australia",
+    logo: "https://cdorg.b-cdn.net/flags/generic/AU.svg"
   },
   {
-    id: 3,
-    name: "Royal Challengers Bangalore",
-    logo: "https://example.com/rcb.png"
+    id: "en",
+    name: "England",
+    logo: "https://cdorg.b-cdn.net/flags/generic/GB-ENG.svg"
+  },
+  {
+    id: "pk",
+    name: "Pakistan",
+    logo: "https://cdorg.b-cdn.net/flags/generic/PK.svg"
+  },
+  {
+    id: "nz",
+    name: "New Zealand",
+    logo: "https://cdorg.b-cdn.net/flags/generic/NZ.svg"
+  },
+  {
+    id: "sa",
+    name: "South Africa",
+    logo: "https://cdorg.b-cdn.net/flags/generic/ZA.svg"
   }
 ];
 
 const mockPlayers = [
   {
-    player_id: "001",
-    name: "MS Dhoni",
-    role: "Wicket Keeper",
-    image: "https://example.com/msd.png"
+    player_id: "1413",
+    name: "Virat Kohli",
+    role: "Batsman",
+    image: "https://via.placeholder.com/150?text=VK"
   },
   {
-    player_id: "002",
-    name: "Ruturaj Gaikwad",
+    player_id: "576",
+    name: "Rohit Sharma",
     role: "Batsman",
-    image: "https://example.com/ruturaj.png"
+    image: "https://via.placeholder.com/150?text=RS"
   }
 ];

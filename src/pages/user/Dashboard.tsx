@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { ArrowRight, CalendarDays, Clock, MapPin, Trophy, Users } from "lucide-react";
+import { ArrowRight, BadgePercent, CalendarDays, Clock, Coins, DollarSign, MapPin, TrendingUp, Trophy, Users, Zap } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { cricketAPI, LiveMatch, Series, Team } from "@/lib/api";
 
@@ -14,6 +14,7 @@ export default function UserDashboard() {
   const [recentSeries, setRecentSeries] = useState<Series[]>([]);
   const [popularTeams, setPopularTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
+  const [walletBalance, setWalletBalance] = useState(5000); // Mock wallet balance
 
   useEffect(() => {
     const fetchData = async () => {
@@ -51,9 +52,9 @@ export default function UserDashboard() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">User Dashboard</h1>
+          <h1 className="text-3xl font-bold tracking-tight">Betting Dashboard</h1>
           <p className="text-muted-foreground">
-            Real-time cricket updates and match information
+            Place bets on cricket matches and track your winnings
           </p>
         </div>
 
@@ -65,13 +66,81 @@ export default function UserDashboard() {
             </Button>
           </Link>
 
-          <Link to="/user/schedule">
-            <Button className="flex items-center gap-2">
-              <span>Upcoming Matches</span>
-              <ArrowRight className="h-4 w-4" />
+          <Link to="/user/wallet">
+            <Button className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+              <Coins className="h-4 w-4" />
+              <span>Deposit Funds</span>
             </Button>
           </Link>
         </div>
+      </div>
+
+      {/* Account balance and stats */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Card className="bg-gradient-to-r from-blue-600 to-violet-600 text-white">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-xl">Wallet Balance</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col">
+              <span className="text-3xl font-bold">₹{walletBalance.toLocaleString()}</span>
+              <div className="flex justify-between mt-4">
+                <Button size="sm" variant="outline" className="text-white border-white hover:bg-white/10">
+                  <Zap className="mr-1 h-4 w-4" />
+                  <span>Deposit</span>
+                </Button>
+                <Button size="sm" variant="outline" className="text-white border-white hover:bg-white/10">
+                  <span>Withdraw</span>
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center">
+              <TrendingUp className="mr-2 h-4 w-4 text-green-500" />
+              Betting Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex justify-between text-center">
+              <div>
+                <p className="text-2xl font-bold">12</p>
+                <p className="text-xs text-muted-foreground">Active Bets</p>
+              </div>
+              <div>
+                <p className="text-2xl font-bold">43</p>
+                <p className="text-xs text-muted-foreground">Total Bets</p>
+              </div>
+              <div>
+                <p className="text-2xl font-bold text-green-500">68%</p>
+                <p className="text-xs text-muted-foreground">Win Rate</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+        
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base flex items-center">
+              <BadgePercent className="mr-2 h-4 w-4 text-amber-500" />
+              Special Offers
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="font-semibold">First Deposit Bonus</p>
+                <p className="text-xs text-muted-foreground">Get 100% bonus up to ₹1000</p>
+              </div>
+              <Button size="sm" variant="outline" className="text-amber-500 border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950">
+                Claim
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -80,10 +149,10 @@ export default function UserDashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl flex items-center gap-2">
-                <Clock className="h-5 w-5 text-cricket-green" />
+                <Clock className="h-5 w-5 text-amber-500" />
                 Live Matches
               </CardTitle>
-              <Link to="/user/live" className="text-sm text-cricket-blue hover:underline">View all</Link>
+              <Link to="/user/live" className="text-sm text-blue-500 hover:underline">View all</Link>
             </div>
           </CardHeader>
           <CardContent>
@@ -97,21 +166,21 @@ export default function UserDashboard() {
               <div className="space-y-4">
                 {liveMatches.map((match) => (
                   <Link key={match.match_id} to={`/user/live`}>
-                    <Card className="hover:shadow-md transition-all border-l-4 border-cricket-green">
+                    <Card className="hover:shadow-md transition-all border-l-4 border-amber-500 group">
                       <CardContent className="p-4">
                         <div className="flex flex-col space-y-4">
                           <div className="flex justify-between items-center">
                             <span className="text-sm font-medium">{match.series_name}</span>
-                            <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">Live</span>
+                            <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">Live</span>
                           </div>
                           
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8">
+                              <div className="w-10 h-10 transition-transform group-hover:scale-110">
                                 {match.team1.logo ? (
                                   <img src={match.team1.logo} alt={match.team1.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+                                  <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
                                     <span className="text-xs">{match.team1.name.substring(0, 2)}</span>
                                   </div>
                                 )}
@@ -121,15 +190,21 @@ export default function UserDashboard() {
                                 <p className="text-sm font-mono">{match.team1.score}</p>
                               </div>
                             </div>
+                            
+                            <div className="hidden md:flex items-center gap-2">
+                              <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
+                                <span className="text-xs">1.85</span>
+                              </Button>
+                            </div>
                           </div>
                           
                           <div className="flex justify-between items-center">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8">
+                              <div className="w-10 h-10 transition-transform group-hover:scale-110">
                                 {match.team2.logo ? (
                                   <img src={match.team2.logo} alt={match.team2.name} className="w-full h-full object-contain" />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+                                  <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
                                     <span className="text-xs">{match.team2.name.substring(0, 2)}</span>
                                   </div>
                                 )}
@@ -139,9 +214,15 @@ export default function UserDashboard() {
                                 <p className="text-sm font-mono">{match.team2.score}</p>
                               </div>
                             </div>
+                            
+                            <div className="hidden md:flex items-center gap-2">
+                              <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
+                                <span className="text-xs">2.10</span>
+                              </Button>
+                            </div>
                           </div>
                           
-                          <div className="text-sm text-cricket-green font-medium">{match.summary}</div>
+                          <div className="text-sm text-amber-500 font-medium">{match.summary}</div>
                           
                           <div className="flex items-center gap-3 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1">
@@ -153,6 +234,17 @@ export default function UserDashboard() {
                               <span>{formatMatchTime(match.date)}</span>
                             </div>
                           </div>
+                          
+                          <div className="md:hidden grid grid-cols-2 gap-2">
+                            <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
+                              <span className="text-xs mr-1">{match.team1.name}</span>
+                              <span className="text-xs font-bold">1.85</span>
+                            </Button>
+                            <Button size="sm" className="bg-blue-100 hover:bg-blue-200 text-blue-800 dark:bg-blue-900 dark:hover:bg-blue-800 dark:text-blue-200">
+                              <span className="text-xs mr-1">{match.team2.name}</span>
+                              <span className="text-xs font-bold">2.10</span>
+                            </Button>
+                          </div>
                         </div>
                       </CardContent>
                     </Card>
@@ -162,7 +254,7 @@ export default function UserDashboard() {
             ) : (
               <div className="text-center py-8">
                 <p className="text-muted-foreground">No live matches at the moment</p>
-                <Link to="/user/schedule" className="text-cricket-blue hover:underline text-sm mt-2 inline-block">
+                <Link to="/user/schedule" className="text-blue-500 hover:underline text-sm mt-2 inline-block">
                   Check upcoming matches
                 </Link>
               </div>
@@ -173,19 +265,19 @@ export default function UserDashboard() {
         {/* Quick Links Section */}
         <Card className="h-full">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xl">Quick Links</CardTitle>
+            <CardTitle className="text-xl">Betting Options</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <Link to="/user/series" className="block">
               <Card className="hover:bg-muted/50 transition-colors">
                 <CardContent className="p-4 flex items-center gap-3">
-                  <div className="bg-cricket-blue/10 p-2 rounded-full">
-                    <Trophy className="h-5 w-5 text-cricket-blue" />
+                  <div className="bg-blue-100 dark:bg-blue-900 p-2 rounded-full">
+                    <Trophy className="h-5 w-5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <div>
-                    <p className="font-medium">Series</p>
+                    <p className="font-medium">Tournament Bets</p>
                     <p className="text-sm text-muted-foreground">
-                      Browse cricket series
+                      Bet on series winners
                     </p>
                   </div>
                 </CardContent>
@@ -195,13 +287,13 @@ export default function UserDashboard() {
             <Link to="/user/teams" className="block">
               <Card className="hover:bg-muted/50 transition-colors">
                 <CardContent className="p-4 flex items-center gap-3">
-                  <div className="bg-cricket-green/10 p-2 rounded-full">
-                    <Users className="h-5 w-5 text-cricket-green" />
+                  <div className="bg-amber-100 dark:bg-amber-900 p-2 rounded-full">
+                    <Users className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   </div>
                   <div>
-                    <p className="font-medium">Teams</p>
+                    <p className="font-medium">Team Bets</p>
                     <p className="text-sm text-muted-foreground">
-                      Explore cricket teams
+                      Bet on team performance
                     </p>
                   </div>
                 </CardContent>
@@ -211,18 +303,35 @@ export default function UserDashboard() {
             <Link to="/user/schedule" className="block">
               <Card className="hover:bg-muted/50 transition-colors">
                 <CardContent className="p-4 flex items-center gap-3">
-                  <div className="bg-cricket-accent/10 p-2 rounded-full">
-                    <CalendarDays className="h-5 w-5 text-cricket-accent" />
+                  <div className="bg-violet-100 dark:bg-violet-900 p-2 rounded-full">
+                    <CalendarDays className="h-5 w-5 text-violet-600 dark:text-violet-400" />
                   </div>
                   <div>
-                    <p className="font-medium">Schedules</p>
+                    <p className="font-medium">Future Bets</p>
                     <p className="text-sm text-muted-foreground">
-                      View upcoming matches
+                      Bet on upcoming matches
                     </p>
                   </div>
                 </CardContent>
               </Card>
             </Link>
+            
+            <div>
+              <Card className="bg-gradient-to-r from-amber-500 to-orange-500 text-white">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <DollarSign className="h-8 w-8 mb-2" />
+                      <p className="font-bold text-lg">Refer & Earn</p>
+                      <p className="text-sm opacity-80">Get ₹500 for each friend</p>
+                    </div>
+                    <Button size="sm" className="bg-white text-amber-500 hover:bg-white/90">
+                      Share
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -234,10 +343,10 @@ export default function UserDashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl flex items-center gap-2">
-                <Users className="h-5 w-5 text-cricket-green" />
+                <Users className="h-5 w-5 text-amber-500" />
                 Popular Teams
               </CardTitle>
-              <Link to="/user/teams" className="text-sm text-cricket-blue hover:underline">View all</Link>
+              <Link to="/user/teams" className="text-sm text-blue-500 hover:underline">View all</Link>
             </div>
           </CardHeader>
           <CardContent>
@@ -256,14 +365,14 @@ export default function UserDashboard() {
                   <Link to={`/user/teams/${team.id}`} key={team.id} className="flex flex-col items-center group">
                     <div className="w-16 h-16 mb-2 group-hover:scale-110 transition-transform">
                       {team.logo ? (
-                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain" />
+                        <img src={team.logo} alt={team.name} className="w-full h-full object-contain rounded-full" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+                        <div className="w-full h-full flex items-center justify-center bg-blue-600 text-white rounded-full">
                           <span className="text-lg font-bold">{team.name.substring(0, 2)}</span>
                         </div>
                       )}
                     </div>
-                    <p className="text-sm text-center font-medium group-hover:text-cricket-blue transition-colors">{team.name}</p>
+                    <p className="text-sm text-center font-medium group-hover:text-blue-500 transition-colors">{team.name}</p>
                   </Link>
                 ))}
               </div>
@@ -280,10 +389,10 @@ export default function UserDashboard() {
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xl flex items-center gap-2">
-                <Trophy className="h-5 w-5 text-cricket-green" />
+                <Trophy className="h-5 w-5 text-amber-500" />
                 Ongoing Series
               </CardTitle>
-              <Link to="/user/series" className="text-sm text-cricket-blue hover:underline">View all</Link>
+              <Link to="/user/series" className="text-sm text-blue-500 hover:underline">View all</Link>
             </div>
           </CardHeader>
           <CardContent>
@@ -310,7 +419,7 @@ export default function UserDashboard() {
                               </p>
                             )}
                           </div>
-                          <div className="bg-cricket-green text-white text-xs px-2 py-1 rounded">
+                          <div className="bg-amber-500 text-white text-xs px-2 py-1 rounded">
                             {series.status}
                           </div>
                         </div>
