@@ -9,6 +9,7 @@ import { formatDistanceToNow } from "date-fns";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cricketAPI, LiveMatch, Series, Team } from "@/lib/api";
+import { toast } from "sonner";
 
 export default function Index() {
   const [liveMatches, setLiveMatches] = useState<LiveMatch[]>([]);
@@ -19,6 +20,7 @@ export default function Index() {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       try {
         const [matchesData, seriesData, teamsData] = await Promise.all([
           cricketAPI.getLiveScores(),
@@ -28,9 +30,10 @@ export default function Index() {
         
         setLiveMatches(matchesData.slice(0, 3)); // Get top 3 matches
         setRecentSeries(seriesData.filter(s => s.status === "Ongoing").slice(0, 3)); // Get top 3 ongoing series
-        setPopularTeams(teamsData.slice(0, 6)); // Get top 6 teams
+        setPopularTeams(teamsData.slice(0, 8)); // Get top 8 teams
       } catch (error) {
         console.error("Error fetching dashboard data:", error);
+        toast.error("Failed to load dashboard data. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -39,7 +42,7 @@ export default function Index() {
     fetchData();
   }, []);
 
-  // Format match date to relative time
+  // Format match time to relative time
   const formatMatchTime = (dateString: string) => {
     try {
       const date = new Date(dateString);
@@ -53,8 +56,8 @@ export default function Index() {
     <ScrollArea className="h-[calc(100vh-64px)]">
       <div className="space-y-6 pb-6 pr-4">
         <div className="flex flex-col md:flex-row gap-4 md:items-center md:justify-between">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-cricket-green to-cricket-blue bg-clip-text text-transparent animate-fade-in">
+          <div className="animate-fade-in">
+            <h1 className="text-3xl md:text-4xl font-bold tracking-tight bg-gradient-to-r from-cricket-green to-cricket-blue bg-clip-text text-transparent">
               Cricket Arena
             </h1>
             <p className="text-muted-foreground">
@@ -64,14 +67,14 @@ export default function Index() {
 
           <div className="flex gap-2">
             <Link to="/user/live">
-              <Button variant="outline" className="flex items-center gap-2">
+              <Button variant="outline" className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "0.1s" }}>
                 <span>Live Matches</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
 
             <Link to="/user/schedule">
-              <Button className="flex items-center gap-2">
+              <Button className="flex items-center gap-2 animate-fade-in" style={{ animationDelay: "0.2s" }}>
                 <span>Upcoming Matches</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
@@ -80,7 +83,7 @@ export default function Index() {
         </div>
 
         {/* Teams Carousel - Animated */}
-        <div className="my-8 overflow-hidden">
+        <div className="my-8 overflow-hidden animate-fade-in" style={{ animationDelay: "0.3s" }}>
           <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
             <Users className="h-5 w-5 text-cricket-green" />
             Popular Teams
@@ -123,7 +126,7 @@ export default function Index() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {/* Live Matches Section */}
-          <Card className="md:col-span-2 overflow-hidden">
+          <Card className="md:col-span-2 overflow-hidden animate-fade-in" style={{ animationDelay: "0.4s" }}>
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-xl flex items-center gap-2">
@@ -142,14 +145,14 @@ export default function Index() {
                 </div>
               ) : liveMatches.length > 0 ? (
                 <div className="space-y-4 max-h-[420px] overflow-auto pr-2 no-scrollbar">
-                  {liveMatches.map((match) => (
-                    <Link key={match.match_id} to={`/user/matches/${match.match_id}`}>
-                      <Card className="hover:shadow-md transition-all border-l-4 border-cricket-green">
+                  {liveMatches.map((match, idx) => (
+                    <Link key={match.matchId} to={`/user/matches/${match.matchId}`}>
+                      <Card className="hover:shadow-md transition-all border-l-4 border-cricket-green" style={{ animationDelay: `${0.5 + idx * 0.1}s` }}>
                         <CardContent className="p-4">
                           <div className="flex flex-col space-y-4">
                             <div className="flex justify-between items-center">
-                              <span className="text-sm font-medium">{match.series_name}</span>
-                              <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full">Live</span>
+                              <span className="text-sm font-medium">{match.seriesName}</span>
+                              <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse-red">Live</span>
                             </div>
                             
                             <div className="flex justify-between items-center">
@@ -188,7 +191,7 @@ export default function Index() {
                               </div>
                             </div>
                             
-                            <div className="text-sm text-cricket-green font-medium">{match.summary}</div>
+                            <div className="text-sm text-cricket-green font-medium">{match.matchStatus || match.summary}</div>
                             
                             <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                               <div className="flex items-center gap-1">
@@ -197,7 +200,7 @@ export default function Index() {
                               </div>
                               <div className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
-                                <span>{formatMatchTime(match.date)}</span>
+                                <span>{match.matchTime || formatMatchTime(match.date || "")}</span>
                               </div>
                             </div>
                           </div>
@@ -218,7 +221,7 @@ export default function Index() {
           </Card>
 
           {/* Quick Links Section */}
-          <Card className="h-full overflow-hidden">
+          <Card className="h-full overflow-hidden animate-fade-in" style={{ animationDelay: "0.6s" }}>
             <CardHeader className="pb-2">
               <CardTitle className="text-xl">Quick Links</CardTitle>
             </CardHeader>
@@ -287,21 +290,21 @@ export default function Index() {
                   </div>
                 ) : recentSeries.length > 0 ? (
                   <div className="space-y-3">
-                    {recentSeries.map((series) => (
-                      <Link to={`/user/series/${series.series_id}`} key={series.series_id}>
+                    {recentSeries.map((series, idx) => (
+                      <Link to={`/user/series/${series.series_id}`} key={series.series_id || idx}>
                         <Card className="hover:bg-muted/50 transition-colors">
                           <CardContent className="p-3">
                             <div className="flex justify-between items-center">
                               <div>
-                                <p className="font-medium text-sm">{series.name}</p>
-                                {series.start_date && series.end_date && (
+                                <p className="font-medium text-sm">{series.seriesName || series.name}</p>
+                                {(series.seriesDate || (series.start_date && series.end_date)) && (
                                   <p className="text-xs text-muted-foreground">
-                                    {series.start_date} - {series.end_date}
+                                    {series.seriesDate || `${series.start_date} - ${series.end_date}`}
                                   </p>
                                 )}
                               </div>
                               <div className="bg-cricket-green text-white text-xs px-2 py-1 rounded">
-                                {series.status}
+                                {series.status || "Ongoing"}
                               </div>
                             </div>
                           </CardContent>
@@ -320,7 +323,7 @@ export default function Index() {
         </div>
 
         {/* Betting Promo Section */}
-        <Card className="bg-gradient-to-r from-cricket-blue to-cricket-green text-white overflow-hidden">
+        <Card className="bg-gradient-to-r from-cricket-blue to-cricket-green text-white overflow-hidden animate-fade-in" style={{ animationDelay: "0.8s" }}>
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="flex-1">
@@ -332,7 +335,7 @@ export default function Index() {
               </div>
               <div className="w-full md:w-1/3 hidden md:block">
                 <img 
-                  src="https://via.placeholder.com/300x200?text=Cricket+Betting" 
+                  src="https://images.unsplash.com/photo-1531415074968-036ba1b575da?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1167&q=80" 
                   alt="Cricket Betting" 
                   className="w-full h-auto rounded-md opacity-90"
                 />

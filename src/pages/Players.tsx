@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cricketAPI, Player, Team } from "@/lib/api";
+import { toast } from "sonner";
 
 export default function Players() {
   const { teamId } = useParams<{ teamId: string }>();
@@ -19,18 +20,31 @@ export default function Players() {
       if (!teamId) return;
       
       try {
+        setLoading(true);
         const [playersData, teamsData] = await Promise.all([
           cricketAPI.getPlayers(teamId),
           cricketAPI.getTeams()
         ]);
         
-        setPlayers(playersData);
+        // Ensure all players have proper data and images
+        const enhancedPlayers = playersData.map(player => ({
+          ...player,
+          // Normalize player data structure
+          id: player.id || player.player_id || "",
+          title: player.title || player.name || "",
+          Role: player.Role || player.role || "Player",
+          image: player.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(player.title || player.name || "Player")}&background=0D8ABC&color=fff&size=250`
+        }));
+        
+        setPlayers(enhancedPlayers);
+        
         const currentTeam = teamsData.find(t => t.id === teamId);
         if (currentTeam) {
           setTeam(currentTeam);
         }
       } catch (error) {
         console.error("Error fetching players:", error);
+        toast.error("Failed to load players. Please try again.");
       } finally {
         setLoading(false);
       }
@@ -44,7 +58,7 @@ export default function Players() {
     const groups: Record<string, Player[]> = {};
     
     players.forEach(player => {
-      const role = player.role || "Unknown";
+      const role = player.Role || player.role || "Unknown";
       if (!groups[role]) {
         groups[role] = [];
       }
@@ -96,22 +110,27 @@ export default function Players() {
       ) : players.length > 0 ? (
         <ScrollArea className="h-[calc(100vh-200px)]">
           <div className="space-y-6 pr-4">
-            {groupedPlayers.map(([role, players]) => (
-              <div key={role}>
-                <h2 className="text-xl font-semibold mb-4 text-cricket-green dark:text-cricket-accent">{role}s</h2>
+            {groupedPlayers.map(([role, players], groupIndex) => (
+              <div key={role} className="animate-fade-in" style={{ animationDelay: `${groupIndex * 0.1}s` }}>
+                <h2 className="text-xl font-semibold mb-4 text-cricket-green dark:text-cricket-accent">{role}</h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                  {players.map((player) => (
-                    <Link to={`/user/players/${player.player_id}`} key={player.player_id}>
+                  {players.map((player, playerIndex) => (
+                    <Link 
+                      to={`/user/players/${player.id || player.player_id}`} 
+                      key={player.id || player.player_id || playerIndex}
+                      className="animate-fade-in"
+                      style={{ animationDelay: `${(groupIndex * 0.1) + (playerIndex * 0.05)}s` }}
+                    >
                       <Card className="match-card h-full hover:shadow-md transition-all">
                         <CardContent className="p-4 flex flex-col items-center">
                           <Avatar className="w-20 h-20 mb-3">
-                            <AvatarImage src={player.image} alt={player.name} />
+                            <AvatarImage src={player.image} alt={player.title || player.name} />
                             <AvatarFallback className="bg-cricket-blue text-white text-lg">
-                              {player.name.split(' ').map(n => n[0]).join('')}
+                              {(player.title || player.name || "").split(' ').map(n => n[0]).join('')}
                             </AvatarFallback>
                           </Avatar>
-                          <h3 className="font-semibold text-center">{player.name}</h3>
-                          <p className="text-sm text-muted-foreground">{player.role}</p>
+                          <h3 className="font-semibold text-center">{player.title || player.name}</h3>
+                          <p className="text-sm text-muted-foreground">{player.Role || player.role}</p>
                         </CardContent>
                       </Card>
                     </Link>
