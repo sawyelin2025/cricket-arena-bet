@@ -146,11 +146,13 @@ const transformLiveMatch = (match: LiveMatchInfo, seriesName: string): LiveMatch
     venue: match.matchVenue,
     date: `${match.matchDate} ${match.matchTime}`,
     team1: {
+      id: 0,
       name: match.teamOne.name,
       score: match.teamOne.score,
       status: match.teamOne.status
     },
     team2: {
+      id: 0,
       name: match.teamTwo.name,
       score: match.teamTwo.score,
       status: match.teamTwo.status
@@ -315,7 +317,7 @@ export const cricketAPI = {
     }
   },
   
-  getPlayers: async (teamId: string): Promise<Player[]> => {
+  getPlayers: async (teamId: number): Promise<Player[]> => {
     try {
       const data = await fetchWithHeaders(`/cricket-players?teamid=${teamId}`);
       if (data.status === "success" && data.response) {
@@ -334,7 +336,7 @@ export const cricketAPI = {
     }
   },
   
-  getTeamLogo: async (teamId: string): Promise<string> => {
+  getTeamLogo: async (teamId: number): Promise<string> => {
     try {
       const data = await fetchWithHeaders(`/cricket-teamlogo?teamid=${teamId}`);
       if (data.status === "success" && data.response && data.response.teamlogo) {
@@ -357,11 +359,13 @@ const mockLiveMatches: LiveMatch[] = [
     venue: "Ahmedabad, Narendra Modi Stadium",
     date: "Apr 09 07:30 PM LOCAL",
     team1: {
+      id: 1,
       name: "GT",
       score: "217-6 (20 Ovs)",
       status: "bowl"
     },
     team2: {
+      id: 2,
       name: "RR",
       score: "68-4 (7.4 Ovs)",
       status: "bat"
@@ -376,11 +380,13 @@ const mockLiveMatches: LiveMatch[] = [
     venue: "Mumbai",
     date: "2025-04-10T14:00:00Z",
     team1: {
+      id: 3,
       name: "Mumbai Indians",
       score: "120/3 (15.0)",
       logo: "https://example.com/mi.png"
     },
     team2: {
+      id: 4,
       name: "Kolkata Knight Riders",
       score: "165/8 (20.0)",
       logo: "https://example.com/kkr.png"
