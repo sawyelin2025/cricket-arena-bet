@@ -31,8 +31,16 @@ export function ThemeToggle() {
   };
 
   return (
-    <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
-      {theme === "light" ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+    <Button 
+      variant="ghost" 
+      size="icon" 
+      onClick={toggleTheme} 
+      aria-label="Toggle theme"
+      className="bg-white/10 hover:bg-white/20 dark:bg-black/10 dark:hover:bg-black/20 backdrop-blur-md rounded-full"
+    >
+      {theme === "light" ? 
+        <Moon className="h-5 w-5 text-cricket-blue dark:text-white" /> : 
+        <Sun className="h-5 w-5 text-cricket-accent" />}
     </Button>
   );
 }
