@@ -2,15 +2,17 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Player } from "@/lib/api";
 
 interface PlayerCardProps {
   player: Player;
   index?: number;
   groupIndex?: number;
+  showStats?: boolean;
 }
 
-export default function PlayerCard({ player, index = 0, groupIndex = 0 }: PlayerCardProps) {
+export default function PlayerCard({ player, index = 0, groupIndex = 0, showStats = false }: PlayerCardProps) {
   // Ensure we have the correct ID field (some API responses use id, others use player_id)
   const playerId = player.id || player.player_id || "";
   
@@ -19,6 +21,14 @@ export default function PlayerCard({ player, index = 0, groupIndex = 0 }: Player
   
   // Get player role from Role or role property (with fallback)
   const playerRole = player.Role || player.role || "Player";
+  
+  // Mock stats for demonstration (in a real app, these would come from API)
+  const mockStats = {
+    matches: Math.floor(Math.random() * 150) + 10,
+    runs: Math.floor(Math.random() * 5000) + 100,
+    wickets: playerRole.toLowerCase().includes("bowl") ? Math.floor(Math.random() * 200) + 10 : Math.floor(Math.random() * 20),
+    average: (Math.random() * 50 + 20).toFixed(2)
+  };
   
   return (
     <Link 
@@ -35,7 +45,32 @@ export default function PlayerCard({ player, index = 0, groupIndex = 0 }: Player
             </AvatarFallback>
           </Avatar>
           <h3 className="font-semibold text-center">{playerName}</h3>
-          <p className="text-sm text-muted-foreground">{playerRole}</p>
+          <div className="flex items-center gap-1.5 mt-1">
+            <Badge variant="outline" className="bg-cricket-blue/10 text-xs">
+              {playerRole}
+            </Badge>
+          </div>
+          
+          {showStats && (
+            <div className="w-full mt-3 pt-3 border-t grid grid-cols-2 gap-2 text-center text-xs">
+              <div className="flex flex-col">
+                <span className="text-muted-foreground">Matches</span>
+                <span className="font-semibold">{mockStats.matches}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-muted-foreground">Runs</span>
+                <span className="font-semibold">{mockStats.runs}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-muted-foreground">Wickets</span>
+                <span className="font-semibold">{mockStats.wickets}</span>
+              </div>
+              <div className="flex flex-col">
+                <span className="text-muted-foreground">Average</span>
+                <span className="font-semibold">{mockStats.average}</span>
+              </div>
+            </div>
+          )}
         </CardContent>
       </Card>
     </Link>

@@ -59,7 +59,7 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
   const textSizeClass = size === "sm" ? "text-xs" : size === "lg" ? "text-lg" : "text-base";
   
   return (
-    <div className={`${sizeClass} ${className} overflow-hidden flex items-center justify-center`}>
+    <div className={`${sizeClass} ${className} overflow-hidden flex items-center justify-center rounded-full`}>
       {isLoading ? (
         <div className="w-full h-full bg-muted animate-pulse rounded-full"></div>
       ) : teamLogo && !error ? (
