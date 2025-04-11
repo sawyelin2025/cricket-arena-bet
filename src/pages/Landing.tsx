@@ -5,7 +5,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BadgePercent, Coins, DollarSign, ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users, TrendingUp, Zap } from "lucide-react";
+import { BadgePercent, Coins, DollarSign, ArrowRight, Award, Calendar, CalendarDays, ChevronRight, Clock, Globe, Shield, Trophy, Users, TrendingUp, Zap, MapPin } from "lucide-react";
 import { cricketAPI, LiveMatch, Series, Team } from "@/lib/api";
 import TeamLogo from "@/components/TeamLogo";
 
@@ -92,7 +92,7 @@ export default function LandingPage() {
           
           <div className="py-24 md:py-32 text-center relative z-10">
             <h1 className="text-5xl md:text-7xl font-bold mb-6 animate-fade-in tracking-tight">
-              <span className="gradient-text font-extrabold">Cricket Stack</span>
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-cricket-blue to-cricket-purple font-extrabold">Cricket Stack</span>
               <br />
               <span className="text-white">Live Scores & Analytics</span>
             </h1>
@@ -135,7 +135,7 @@ export default function LandingPage() {
               </div>
               
               <div className="glass-effect p-6 rounded-xl transform hover:scale-105 transition-all hover:shadow-xl">
-                <div className="mb-3 bg-gradient-to-br from-cricket-purple to-purple-500 w-12 h-12 rounded-full flex items-center justify-center mx-auto">
+                <div className="mb-3 bg-gradient-to-br from-purple-500 to-cricket-purple w-12 h-12 rounded-full flex items-center justify-center mx-auto">
                   <Trophy className="w-6 h-6 text-white" />
                 </div>
                 <p className="text-3xl font-bold">200+</p>
@@ -172,13 +172,13 @@ export default function LandingPage() {
                     <div className="w-20 h-20 glass-effect rounded-full p-1 transform transition-all duration-500 hover:shadow-lg hover:shadow-white/20">
                       <TeamLogo 
                         teamId={team.id} 
-                        teamName={team.name || team.title || "Team"} 
-                        logo={team.logo || team.image} 
+                        teamName={team.name || (team as any).title || "Team"} 
+                        logo={(team as any).image} 
                         size="lg" 
                         animate={true}
                       />
                     </div>
-                    <p className="text-center text-white/80 text-xs mt-2 font-medium">{team.name || team.title}</p>
+                    <p className="text-center text-white/80 text-xs mt-2 font-medium">{team.name || (team as any).title}</p>
                   </div>
                 ))
               )}

@@ -58,7 +58,9 @@ export default {
 					blue: '#0a2342',
 					accent: '#f2a900',
 					red: '#e63946',
-					light: '#f8f9fa'
+					light: '#f8f9fa',
+					purple: '#8B5CF6',  // Adding the cricket-purple color here
+					primary: '#5a67d8'  // Adding the cricket-primary color here
 				},
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
