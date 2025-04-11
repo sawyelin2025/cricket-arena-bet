@@ -8,9 +8,17 @@ interface TeamLogoProps {
   logo?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
+  animate?: boolean;
 }
 
-export default function TeamLogo({ teamId, teamName, logo, size = "md", className = "" }: TeamLogoProps) {
+export default function TeamLogo({ 
+  teamId, 
+  teamName, 
+  logo, 
+  size = "md", 
+  className = "",
+  animate = false
+}: TeamLogoProps) {
   const [teamLogo, setTeamLogo] = useState<string | undefined>(logo);
   const [isLoading, setIsLoading] = useState<boolean>(!!teamId && !logo);
   const [error, setError] = useState<boolean>(false);
@@ -74,19 +82,27 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
   const sizeClass = size === "sm" ? "w-8 h-8" : size === "lg" ? "w-16 h-16" : "w-12 h-12";
   const textSizeClass = size === "sm" ? "text-xs" : size === "lg" ? "text-lg" : "text-base";
   
+  // Animation classes
+  const animationClass = animate ? "team-logo-bubble" : "";
+  const floatClass = animate ? "float-animation" : "";
+  
   return (
-    <div className={`${sizeClass} ${className} overflow-hidden flex items-center justify-center rounded-full`}>
+    <div className={`${sizeClass} ${className} ${animationClass} overflow-hidden flex items-center justify-center rounded-full relative`}>
       {isLoading ? (
         <div className="w-full h-full bg-muted animate-pulse rounded-full"></div>
       ) : teamLogo && !error ? (
-        <img 
-          src={teamLogo} 
-          alt={teamName} 
-          className="w-full h-full object-contain"
-          onError={() => setError(true)}
-        />
+        <div className={`w-full h-full relative ${floatClass}`}>
+          <img 
+            src={teamLogo} 
+            alt={teamName} 
+            className="w-full h-full object-contain rounded-full"
+            onError={() => setError(true)}
+          />
+          {/* Subtle glow effect */}
+          <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-30 bg-gradient-to-r from-cricket-blue to-cricket-purple transition-opacity duration-300"></div>
+        </div>
       ) : (
-        <div className="w-full h-full flex items-center justify-center bg-cricket-blue text-white rounded-full">
+        <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-cricket-primary to-cricket-purple text-white rounded-full ${floatClass}`}>
           <span className={textSizeClass}>
             {teamName.substring(0, 2)}
           </span>

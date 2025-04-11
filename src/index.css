@@ -38,6 +38,8 @@
     --cricket-blue: 210 100% 50%;
     --cricket-green: 160 100% 40%;
     --cricket-accent: 30 100% 50%;
+    --cricket-purple: 270 70% 60%;
+    --cricket-primary: 240 60% 50%;
   }
  
   .dark {
@@ -145,5 +147,82 @@
     transform: translateY(-2px);
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   }
+  
+  /* 3D bubble animation for team logos */
+  .team-logo-bubble {
+    transition: all 0.5s ease;
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+  
+  .team-logo-bubble:hover {
+    transform: translateY(-5px) rotateY(10deg) scale(1.1);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* 3D float animation */
+  .float-animation {
+    animation: float 6s ease-in-out infinite;
+  }
+  
+  @keyframes float {
+    0% {
+      transform: translateY(0px) scale(1) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) scale(1.05) rotate(5deg);
+    }
+    100% {
+      transform: translateY(0px) scale(1) rotate(0deg);
+    }
+  }
+  
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-cricket-purple to-cricket-blue;
+  }
+  
+  /* Button pulse effect */
+  .pulse-button {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .pulse-button::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 5px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.6);
+    opacity: 0;
+    border-radius: 100%;
+    transform: scale(1, 1) translate(-50%, -50%);
+    transform-origin: 50% 50%;
+  }
+  
+  .pulse-button:hover::after {
+    animation: ripple 1.5s ease-out;
+  }
+  
+  @keyframes ripple {
+    0% {
+      transform: scale(0, 0) translate(-50%, -50%);
+      opacity: 0.5;
+    }
+    100% {
+      transform: scale(40, 40) translate(-50%, -50%);
+      opacity: 0;
+    }
+  }
+  
+  /* Glass morphism */
+  .glass-effect {
+    @apply bg-white/10 backdrop-blur-md border border-white/20;
+  }
+  
+  .dark .glass-effect {
+    @apply bg-black/20 backdrop-blur-md border border-white/10;
+  }
 }
-
