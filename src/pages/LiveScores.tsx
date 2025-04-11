@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -25,16 +24,13 @@ export default function LiveScores() {
 
     fetchData();
     
-    // Set up periodic refresh (every 30 seconds)
     const intervalId = setInterval(fetchData, 30000);
     return () => clearInterval(intervalId);
   }, []);
 
-  // Helper function to parse score and extract runs, wickets, overs
   const parseScore = (score: string) => {
     if (!score || score === "") return { runs: 0, wickets: 0, overs: "" };
     
-    // Match patterns like "217-6 (20 Ovs)" or "68-4 (7.4 Ovs)" or similar formats
     const scoreMatch = score.match(/(\d+)-(\d+)\s*\(?([\d.]*)\s*Ovs?\)?/i);
     
     if (scoreMatch) {
@@ -45,7 +41,6 @@ export default function LiveScores() {
       };
     }
     
-    // If no match, just return the original score as runs
     return { runs: score, wickets: null, overs: null };
   };
 
@@ -74,13 +69,11 @@ export default function LiveScores() {
       ) : liveMatches.length > 0 ? (
         <div className="space-y-4">
           {liveMatches.map((match) => {
-            // Parse scores for both teams
             const team1Score = parseScore(match.team1?.score || "");
             const team2Score = parseScore(match.team2?.score || "");
             
-            // Extract team IDs from names (simplified approach - in a real app you'd have proper IDs)
-            const team1Id = match.team1?.id || "";
-            const team2Id = match.team2?.id || "";
+            const team1Id = match.team1?.team_id || "";
+            const team2Id = match.team2?.team_id || "";
             
             return (
               <Card key={match.match_id} className="match-card overflow-hidden">

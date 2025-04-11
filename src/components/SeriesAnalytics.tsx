@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
@@ -32,7 +31,8 @@ import {
   Flag,
   ArrowDown,
   Star,
-  Calendar
+  Calendar,
+  CircleDot
 } from "lucide-react";
 import { Series, ScheduledMatch } from "@/lib/api";
 import TeamLogo from "./TeamLogo";
@@ -312,7 +312,7 @@ export function SeriesAnalytics({ seriesId, series, matches }: AnalyticsProps) {
                       <CardHeader className="p-3 bg-gradient-to-r from-gray-50 to-transparent border-b">
                         <div className="flex justify-between items-center">
                           <div className="flex items-center gap-2">
-                            <Cricket className="h-4 w-4 text-cricket-blue" />
+                            <CircleDot className="h-4 w-4 text-cricket-blue" />
                             <h3 className="font-medium">{match.match}</h3>
                           </div>
                           <Badge variant="outline" className="text-xs">
@@ -518,7 +518,7 @@ export function SeriesAnalytics({ seriesId, series, matches }: AnalyticsProps) {
                   <CardContent className="p-4 pt-0">
                     <div className="flex items-center gap-3">
                       <div className="bg-green-100 text-green-700 p-2 rounded-full">
-                        <Cricket className="h-8 w-8" />
+                        <Trophy className="h-8 w-8" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-lg">
