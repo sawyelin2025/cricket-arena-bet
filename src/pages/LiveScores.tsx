@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -72,8 +73,8 @@ export default function LiveScores() {
             const team1Score = parseScore(match.team1?.score || "");
             const team2Score = parseScore(match.team2?.score || "");
             
-            const team1Id = match.team1?.team_id || "";
-            const team2Id = match.team2?.team_id || "";
+            const team1Id = match.team1?.id || "";
+            const team2Id = match.team2?.id || "";
             
             return (
               <Card key={match.match_id} className="match-card overflow-hidden">

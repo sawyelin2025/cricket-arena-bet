@@ -1,4 +1,3 @@
-
 // API Configuration
 const API_HOST = "cricket-api-free-data.p.rapidapi.com";
 const API_KEY = "90186d495dmshd4040e716f14ce0p112320jsn92bece3e9acd";
@@ -55,6 +54,8 @@ export interface MatchTeam {
   score: string;
   status: string;
   logo?: string;
+  id?: string;
+  team_id?: string;
 }
 
 export interface LiveMatch {
@@ -73,7 +74,6 @@ export interface LiveMatch {
   venue?: string;
   date?: string;
   seriesName?: string;
-  // Added for backward compatibility
   match_id?: string;
   series_name?: string;
   match_title?: string;

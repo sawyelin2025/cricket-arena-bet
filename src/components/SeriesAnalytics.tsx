@@ -27,7 +27,7 @@ import {
   Users, 
   Clock,
   Trophy,
-  Cricket,
+  MapPin,
   Flag,
   ArrowDown,
   Star,
@@ -163,7 +163,7 @@ export function SeriesAnalytics({ seriesId, series, matches }: AnalyticsProps) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
             <div className="bg-background rounded-lg p-4 shadow-sm border flex items-center gap-4">
               <div className="bg-cricket-blue/10 p-3 rounded-full">
-                <Cricket className="h-6 w-6 text-cricket-blue" />
+                <Trophy className="h-6 w-6 text-cricket-blue" />
               </div>
               <div>
                 <h3 className="text-sm text-muted-foreground">Total Matches</h3>
