@@ -31,15 +31,31 @@ export default function TeamLogo({ teamId, teamName, logo, size = "md", classNam
       setIsLoading(true);
       const fetchLogo = async () => {
         try {
-          const logoUrl = await cricketAPI.getTeamLogo(teamId);
+          const response = await cricketAPI.getTeamLogo(teamId);
+          
+          // Handle different API response structures
+          let logoUrl = "";
+          if (response && typeof response === 'object') {
+            // Case 1: Response is { teamlogo: "url" }
+            if ('teamlogo' in response) {
+              logoUrl = response.teamlogo;
+            } 
+            // Case 2: Response might be an image URL directly
+            else if (typeof response === 'string') {
+              logoUrl = response;
+            }
+          }
+          
           if (logoUrl) {
+            console.log(`Loaded logo for team ${teamName} (ID: ${teamId}): ${logoUrl}`);
             setTeamLogo(logoUrl);
             setError(false);
           } else {
+            console.warn(`No logo found for team ${teamName} (ID: ${teamId})`);
             setError(true);
           }
         } catch (error) {
-          console.error("Error fetching team logo:", error);
+          console.error(`Error fetching team logo for ${teamName} (ID: ${teamId}):`, error);
           setError(true);
         } finally {
           setIsLoading(false);

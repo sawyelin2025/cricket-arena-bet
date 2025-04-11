@@ -70,26 +70,38 @@ export default function LiveScores() {
       ) : liveMatches.length > 0 ? (
         <div className="space-y-4">
           {liveMatches.map((match) => {
-            const team1Score = parseScore(match.team1?.score || "");
-            const team2Score = parseScore(match.team2?.score || "");
+            const team1Score = parseScore(match.teamOne?.score || match.team1?.score || "");
+            const team2Score = parseScore(match.teamTwo?.score || match.team2?.score || "");
             
-            const team1Id = match.team1?.id || "";
-            const team2Id = match.team2?.id || "";
+            // Handle both API response formats for team IDs
+            const team1Id = match.teamOne?.id || match.team1?.id || match.teamOne?.team_id || match.team1?.team_id || "";
+            const team2Id = match.teamTwo?.id || match.team2?.id || match.teamTwo?.team_id || match.team2?.team_id || "";
+            
+            // Normalize team names and data structure
+            const team1Name = match.teamOne?.name || match.team1?.name || "";
+            const team2Name = match.teamTwo?.name || match.team2?.name || "";
+            const team1Logo = match.teamOne?.logo || match.team1?.logo || "";
+            const team2Logo = match.teamTwo?.logo || match.team2?.logo || "";
+            const team1Status = match.teamOne?.status || match.team1?.status || "";
+            const team2Status = match.teamTwo?.status || match.team2?.status || "";
+            
+            // Use matchId from either format
+            const matchId = match.matchId || match.match_id || "";
             
             return (
-              <Card key={match.match_id} className="match-card overflow-hidden">
+              <Card key={matchId} className="match-card overflow-hidden">
                 <CardHeader className="bg-gradient-to-r from-cricket-green to-cricket-blue text-white p-4">
                   <div className="flex justify-between items-center">
-                    <p className="text-sm font-medium">{match.series_name}</p>
+                    <p className="text-sm font-medium">{match.seriesName || match.series_name}</p>
                     <span className="live-indicator flex items-center">
                       <span className="animate-pulse inline-block w-2 h-2 rounded-full bg-red-500 mr-1.5"></span>
                       Live
                     </span>
                   </div>
-                  <CardTitle className="text-xl">{match.match_title}</CardTitle>
+                  <CardTitle className="text-xl">{match.matchTitle || match.match_title}</CardTitle>
                   <div className="flex items-center gap-2 text-sm">
                     <MapPin className="h-3.5 w-3.5" />
-                    <span>{match.venue}</span>
+                    <span>{match.matchVenue || match.venue}</span>
                   </div>
                 </CardHeader>
                 <CardContent className="p-6">
@@ -97,12 +109,12 @@ export default function LiveScores() {
                     <div className="flex items-center gap-4">
                       <TeamLogo 
                         teamId={team1Id} 
-                        teamName={match.team1?.name || ""} 
-                        logo={match.team1?.logo} 
+                        teamName={team1Name} 
+                        logo={team1Logo} 
                         size="lg"
                       />
                       <div>
-                        <p className="font-semibold text-lg">{match.team1?.name}</p>
+                        <p className="font-semibold text-lg">{team1Name}</p>
                         {typeof team1Score.runs === "number" ? (
                           <div className="font-mono">
                             <span className="text-2xl font-bold">{team1Score.runs}</span>
@@ -119,19 +131,19 @@ export default function LiveScores() {
                           <p className="font-mono text-lg">{team1Score.runs}</p>
                         )}
                         <div className="text-xs mt-1 text-muted-foreground capitalize">
-                          {match.team1?.status || ""}
+                          {team1Status}
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
                       <TeamLogo 
                         teamId={team2Id} 
-                        teamName={match.team2?.name || ""} 
-                        logo={match.team2?.logo} 
+                        teamName={team2Name} 
+                        logo={team2Logo} 
                         size="lg"
                       />
                       <div>
-                        <p className="font-semibold text-lg">{match.team2?.name}</p>
+                        <p className="font-semibold text-lg">{team2Name}</p>
                         {typeof team2Score.runs === "number" ? (
                           <div className="font-mono">
                             <span className="text-2xl font-bold">{team2Score.runs}</span>
@@ -148,7 +160,7 @@ export default function LiveScores() {
                           <p className="font-mono text-lg">{team2Score.runs}</p>
                         )}
                         <div className="text-xs mt-1 text-muted-foreground capitalize">
-                          {match.team2?.status || ""}
+                          {team2Status}
                         </div>
                       </div>
                     </div>
@@ -158,16 +170,16 @@ export default function LiveScores() {
                   
                   <div className="flex flex-col md:flex-row justify-between gap-2">
                     <p className="font-medium text-lg text-cricket-blue dark:text-cricket-accent">
-                      {match.summary}
+                      {match.matchStatus || match.summary}
                     </p>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Clock className="h-4 w-4" />
                       <span>
                         {(() => {
                           try {
-                            return formatDistanceToNow(new Date(match.date), { addSuffix: true });
+                            return formatDistanceToNow(new Date(match.matchDate || match.date), { addSuffix: true });
                           } catch (e) {
-                            return match.date;
+                            return match.matchDate || match.date;
                           }
                         })()}
                       </span>

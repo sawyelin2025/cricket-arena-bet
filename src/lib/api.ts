@@ -59,17 +59,17 @@ export interface MatchTeam {
 }
 
 export interface LiveMatch {
-  seriesId: string;
-  matchId: string;
-  matchTitle: string;
-  matchFormat: string;
-  matchVenue: string;
-  matchDate: string;
-  matchTime: string;
-  teamOne: MatchTeam;
-  teamTwo: MatchTeam;
-  matchStatus: string;
-  currentStatus: string;
+  seriesId?: string;
+  matchId?: string;
+  matchTitle?: string;
+  matchFormat?: string;
+  matchVenue?: string;
+  matchDate?: string;
+  matchTime?: string;
+  teamOne?: MatchTeam;
+  teamTwo?: MatchTeam;
+  matchStatus?: string;
+  currentStatus?: string;
   summary?: string;
   venue?: string;
   date?: string;
@@ -140,20 +140,31 @@ const cricketAPI = {
       response.forEach((series) => {
         if (series.matchList && Array.isArray(series.matchList)) {
           // Add seriesName to each match and normalize the data structure
-          const seriesMatches = series.matchList.map(match => ({
-            ...match,
-            seriesName: series.seriesName,
-            series_name: series.seriesName, // For backward compatibility
-            match_id: match.matchId, // For backward compatibility
-            match_title: match.matchTitle, // For backward compatibility
-            team1: match.teamOne, // For backward compatibility
-            team2: match.teamTwo, // For backward compatibility
-          }));
+          const seriesMatches = series.matchList.map(match => {
+            // Make sure team IDs are set for proper logo fetching
+            if (match.teamOne) {
+              match.teamOne.id = match.teamOne.id || match.teamOne.team_id;
+            }
+            if (match.teamTwo) {
+              match.teamTwo.id = match.teamTwo.id || match.teamTwo.team_id;
+            }
+            
+            return {
+              ...match,
+              seriesName: series.seriesName,
+              series_name: series.seriesName, // For backward compatibility
+              match_id: match.matchId, // For backward compatibility
+              match_title: match.matchTitle, // For backward compatibility
+              team1: match.teamOne, // For backward compatibility
+              team2: match.teamTwo, // For backward compatibility
+            };
+          });
           matches = [...matches, ...seriesMatches];
         }
       });
     }
     
+    console.log("Processed live matches:", matches);
     return matches;
   },
 
@@ -206,12 +217,21 @@ const cricketAPI = {
     return [];
   },
 
-  async getTeamLogo(teamId: string): Promise<string> {
-    const response = await this.fetchData("/cricket-teamlogo", { teamid: teamId });
-    if (response && response.teamlogo) {
-      return response.teamlogo;
+  async getTeamLogo(teamId: string): Promise<any> {
+    try {
+      const response = await this.fetchData("/cricket-teamlogo", { teamid: teamId });
+      console.log(`Team logo response for ID ${teamId}:`, response);
+      
+      if (response && response.teamlogo) {
+        return response.teamlogo;
+      } else if (response && typeof response === 'object') {
+        return response;
+      }
+      return "";
+    } catch (error) {
+      console.error(`Error fetching team logo for ID ${teamId}:`, error);
+      return "";
     }
-    return "";
   },
 
   async getPlayers(teamId: string): Promise<Player[]> {
