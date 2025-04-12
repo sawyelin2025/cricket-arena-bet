@@ -1,8 +1,7 @@
-
 import { TemplateMainLayout } from '@/templates/layouts/MainLayout';
 import { TemplateDashboard } from '@/templates/dashboard/Dashboard';
-import { useState } from 'react';
-import { ThemeConfig, defaultTheme, greenTheme, minimalTheme } from '@/templates/theme/ThemeConfig';
+import { useState, useEffect } from 'react';
+import { ThemeConfig, defaultTheme, greenTheme, minimalTheme, blueTheme, purpleTheme, amberTheme, roseTheme } from '@/templates/theme/ThemeConfig';
 
 // Additional theme schemes
 const blueTheme: ThemeConfig = {
@@ -78,6 +77,10 @@ const themes = {
 
 export default function TemplateDashboardPage() {
   const [currentTheme, setCurrentTheme] = useState<keyof typeof themes>("default");
+  
+  useEffect(() => {
+    document.title = themes[currentTheme].appName;
+  }, [currentTheme]);
   
   return (
     <TemplateMainLayout
