@@ -115,12 +115,68 @@ const columns = [
 
 ## Theme Customization
 
-You can customize the appearance of the templates by modifying:
+You can customize the appearance of the templates using our theme system:
 
-1. The `appName` prop on `TemplateMainLayout`
-2. The color scheme via Tailwind classes (e.g., changing `from-blue-600` to `from-green-600`)
-3. Icons (imported from lucide-react)
-4. Custom logos via the `logo` prop
+### Available Themes
+
+The template system includes several pre-configured themes:
+
+1. **Default Theme** - Blue color scheme
+2. **Green Theme** - Nature-inspired color scheme
+3. **Minimal Theme** - Clean, minimalist design
+4. **Blue Theme** - Deep blue color scheme
+5. **Purple Theme** - Vibrant purple accent colors
+6. **Amber Theme** - Warm amber/orange scheme
+7. **Rose Theme** - Pink and rose color scheme
+
+### Theme Configuration
+
+Each theme is defined by a `ThemeConfig` object:
+
+```typescript
+interface ThemeConfig {
+  // Main colors
+  primaryColor: string;
+  secondaryColor: string;
+  accentColor: string;
+  
+  // Brand
+  appName: string;
+  logo?: React.ReactNode;
+  
+  // Layout
+  sidebarWidth?: string;
+  navbarHeight?: string;
+  containerMaxWidth?: string;
+  
+  // Options
+  showAdminLink?: boolean;
+  enableDarkMode?: boolean;
+}
+```
+
+### Custom Theme Creation
+
+To create a custom theme:
+
+```typescript
+import { ThemeConfig } from '@/templates/theme/ThemeConfig';
+
+const customTheme: ThemeConfig = {
+  primaryColor: "indigo",
+  secondaryColor: "gray",
+  accentColor: "cyan",
+  
+  appName: "My Custom App",
+  
+  sidebarWidth: "16rem",
+  navbarHeight: "4rem",
+  containerMaxWidth: "1400px",
+  
+  showAdminLink: true,
+  enableDarkMode: true,
+};
+```
 
 ## Creating New Pages
 
@@ -135,10 +191,14 @@ Example:
 
 ```tsx
 import { TemplateMainLayout } from '@/templates/layouts/MainLayout';
+import { ThemeConfig, defaultTheme } from '@/templates/theme/ThemeConfig';
 
 export default function YourNewPage() {
   return (
-    <TemplateMainLayout appName="Your App">
+    <TemplateMainLayout 
+      appName={defaultTheme.appName}
+      showAdmin={defaultTheme.showAdminLink}
+    >
       {/* Your content */}
     </TemplateMainLayout>
   );
