@@ -23,6 +23,9 @@ import AdminMatches from "./pages/admin/Matches";
 import AdminUsers from "./pages/admin/Users";
 import AdminCredits from "./pages/admin/Credits";
 
+// Import template example page
+import TemplateExamplePage from "./templates/example/ExamplePage";
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -60,6 +63,9 @@ const App = () => (
           <Route path="/admin/matches" element={<MainLayout><AdminMatches /></MainLayout>} />
           <Route path="/admin/users" element={<MainLayout><AdminUsers /></MainLayout>} />
           <Route path="/admin/credits" element={<MainLayout><AdminCredits /></MainLayout>} />
+          
+          {/* Template Routes */}
+          <Route path="/templates" element={<TemplateExamplePage />} />
           
           {/* Redirects for legacy routes */}
           <Route path="/dashboard" element={<Navigate to="/user/dashboard" replace />} />
