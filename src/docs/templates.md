@@ -1,195 +1,168 @@
-# Dashboard Templates Documentation
 
-This documentation provides a guide for using the dashboard templates system included in this project.
+# Universal Dashboard Template System
 
-## Table of Contents
-
-- [Overview](#overview)
-- [Theme System](#theme-system)
-- [Layouts](#layouts)
-- [Components](#components)
-- [Dashboard Templates](#dashboard-templates)
-- [Customization Guidelines](#customization-guidelines)
+This documentation provides a guide to the universal template system included in the project. These templates are designed to be easily customizable for various use cases while maintaining a consistent look and feel.
 
 ## Overview
 
-The template system provides a set of reusable components and layouts that can be customized to create various dashboard interfaces. These templates are designed to be adaptable for different applications while maintaining a consistent look and feel.
+The template system consists of:
+- Layouts (MainLayout, Sidebar, Navbar)
+- Dashboard components
+- Pre-built UI components (cards, stats, etc.)
+- Theme customization options
 
-## Theme System
+## Template Routes
 
-The theme system allows you to customize the appearance of the templates to match your brand.
+Access the templates through these routes:
+- `/templates` - Example template page
+- `/templates/dashboard` - Universal dashboard template
 
-### Available Variables
-
-| Variable | Description | Default |
-|----------|-------------|---------|
-| primaryColor | Main brand color | "blue" |
-| secondaryColor | Secondary UI color | "slate" |
-| accentColor | Accent color for highlights | "violet" |
-| appName | Name of your application | "Dashboard Template" |
-| sidebarWidth | Width of the sidebar | "16rem" |
-| navbarHeight | Height of the navbar | "4rem" |
-| containerMaxWidth | Maximum width of content | "1400px" |
-| showAdminLink | Whether to show admin link | true |
-| enableDarkMode | Whether to enable dark mode | true |
-
-### Example Usage
-
-```tsx
-import { TemplateMainLayout } from "@/templates/layouts/MainLayout";
-import { ThemeConfig } from "@/templates/theme/ThemeConfig";
-
-const myTheme: ThemeConfig = {
-  primaryColor: "green",
-  secondaryColor: "gray",
-  accentColor: "amber",
-  appName: "My Dashboard",
-};
-
-function MyApp() {
-  return (
-    <TemplateMainLayout 
-      appName={myTheme.appName}
-      // other props
-    >
-      {/* Your content here */}
-    </TemplateMainLayout>
-  );
-}
-```
-
-## Layouts
-
-The template system includes the following layouts:
+## Layout Components
 
 ### MainLayout
 
-The main layout component that includes the navbar and sidebar.
+The `TemplateMainLayout` component is a wrapper for all template pages, providing a consistent layout with header, sidebar and content area.
 
 ```tsx
+import { TemplateMainLayout } from '@/templates/layouts/MainLayout';
+
 <TemplateMainLayout
-  appName="My Dashboard"
-  logo={<MyLogo />}
-  showAdmin={false}
+  appName="Your App Name"
+  logo={<YourLogoComponent />} // Optional
+  showAdmin={false} // Set to true for admin view
 >
-  {/* Your content here */}
+  {/* Your page content */}
+</TemplateMainLayout>
+```
+
+### Sidebar
+
+The sidebar can be customized with different menu items:
+
+```tsx
+// Custom sidebar menu items
+const mainMenuItems = [
+  { icon: <Home className="h-4 w-4" />, label: "Dashboard", href: "/dashboard" },
+  { icon: <Activity className="h-4 w-4" />, label: "Analytics", href: "/analytics" },
+  // Add more items as needed
+];
+
+<TemplateMainLayout
+  appName="Your App Name"
+  mainMenuItems={mainMenuItems}
+>
+  {/* Content */}
 </TemplateMainLayout>
 ```
 
 ### Navbar
 
-The top navigation bar.
+The navbar automatically adapts to match the sidebar configuration.
+
+## Dashboard Components
+
+### UserDashboard
+
+A complete dashboard template with:
+- Header with actions
+- Stats cards
+- Live content section
+- Quick actions
+- Grid-based layout for various content types
 
 ```tsx
-<TemplateNavbar
-  appName="My Dashboard"
-  logo={<MyLogo />}
-  showAdmin={false}
-  mainMenuItems={[
-    { label: "Dashboard", href: "/dashboard" },
-    { label: "Analytics", href: "/analytics" },
-    // Add more menu items
-  ]}
-/>
+import { TemplateUserDashboard } from '@/templates/dashboard/UserDashboard';
+
+<TemplateUserDashboard />
 ```
 
-### Sidebar
-
-The side navigation menu.
-
-```tsx
-<TemplateSidebar
-  appName="My Dashboard"
-  logo={<MyLogo />}
-  showAdmin={false}
-  mainMenuItems={[
-    { icon: <HomeIcon />, label: "Dashboard", href: "/dashboard" },
-    { icon: <ChartIcon />, label: "Analytics", href: "/analytics" },
-    // Add more menu items
-  ]}
-/>
-```
-
-## Components
-
-The template system includes the following components:
+## UI Components
 
 ### CardStat
 
-Display a statistic in a card format.
+Display statistics with trend indicators:
 
 ```tsx
+import { CardStat } from '@/templates/components/CardStat';
+
 <CardStat
-  title="Total Users"
-  value="3,456"
-  icon={<UsersIcon />}
-  trend={{ value: "+12% from last month", positive: true }}
+  title="Revenue"
+  value="$45,231"
+  icon={<DollarSign className="h-4 w-4" />}
+  trend={{ value: "+20.1% from last month", positive: true }}
 />
 ```
 
 ### DataTable
 
-Display tabular data with support for loading states.
+Display tabular data with customizable columns:
 
 ```tsx
+import { DataTable } from '@/templates/components/DataTable';
+
+const columns = [
+  { header: "Name", accessorKey: "name" },
+  { header: "Status", accessorKey: "status" },
+  // Add more columns as needed
+];
+
 <DataTable
-  data={users}
-  columns={[
-    { header: "Name", accessorKey: "name" },
-    { header: "Email", accessorKey: "email" },
-    // Add more columns
-  ]}
-  onRowClick={(user) => selectUser(user)}
-  isLoading={loading}
+  data={yourData}
+  columns={columns}
+  onRowClick={(item) => console.log(item)}
 />
 ```
 
-## Dashboard Templates
+## Theme Customization
 
-Pre-built dashboard templates:
+You can customize the appearance of the templates by modifying:
 
-### TemplateDashboard
+1. The `appName` prop on `TemplateMainLayout`
+2. The color scheme via Tailwind classes (e.g., changing `from-blue-600` to `from-green-600`)
+3. Icons (imported from lucide-react)
+4. Custom logos via the `logo` prop
 
-A general-purpose dashboard with statistics and tabs.
+## Creating New Pages
 
-```tsx
-<TemplateDashboard />
-```
+To create a new template page:
 
-### TemplateAdminDashboard
+1. Create a new file in `src/templates/pages/`
+2. Use the `TemplateMainLayout` component as a wrapper
+3. Add your content inside
+4. Add the route to `App.tsx`
 
-A dashboard optimized for admin interfaces.
-
-```tsx
-<TemplateAdminDashboard />
-```
-
-## Customization Guidelines
-
-When customizing the templates:
-
-1. **Theme Consistency**: Maintain consistent colors and spacing.
-2. **Component Structure**: Keep component hierarchy similar to the original templates.
-3. **Responsive Design**: Ensure your customizations work on all screen sizes.
-4. **Accessibility**: Maintain accessibility features in your customizations.
-5. **Performance**: Avoid adding unnecessary heavy dependencies.
-
-## Utility Classes
-
-The template system provides several utility classes:
-
-- `buttonVariants`: Styling variations for buttons
-- `cardVariants`: Styling variations for cards
-- `sidebarItemVariants`: Styling for sidebar items
-- `badgeVariants`: Styling for badges
-- `animations`: Animation utility classes
-
-Example usage:
+Example:
 
 ```tsx
-import { buttonVariants } from "@/templates/theme/template-utils";
+import { TemplateMainLayout } from '@/templates/layouts/MainLayout';
 
-<button className={buttonVariants({ variant: "primary", size: "lg" })}>
-  Click Me
-</button>
+export default function YourNewPage() {
+  return (
+    <TemplateMainLayout appName="Your App">
+      {/* Your content */}
+    </TemplateMainLayout>
+  );
+}
 ```
+
+## Variables Reference
+
+Here are common variables used in the templates that you can customize:
+
+| Variable | Description | Example Values |
+|----------|-------------|---------------|
+| appName | Application name | "Dashboard", "Admin Portal" |
+| showAdmin | Toggle admin interface | true/false |
+| mainMenuItems | Main navigation items | Array of {icon, label, href} objects |
+| adminMenuItems | Admin navigation items | Array of {icon, label, href} objects |
+| theme | UI theme variant | "default", "blue", "green", etc. |
+
+## Best Practices
+
+1. Keep components small and focused
+2. Reuse template components where possible
+3. Follow the established design patterns
+4. Use Tailwind classes for styling
+5. Use lucide-react icons for consistency
+
+Happy templating!
