@@ -52,10 +52,6 @@ export default function TeamLogo({
             else if (typeof response === 'string') {
               logoUrl = response;
             }
-            // Case 3: Response might have an 'image' property
-            else if ('image' in response) {
-              logoUrl = response.image;
-            }
           }
           
           if (logoUrl) {
@@ -90,15 +86,6 @@ export default function TeamLogo({
   const animationClass = animate ? "team-logo-bubble" : "";
   const floatClass = animate ? "float-animation" : "";
   
-  // Get team initials for fallback
-  const getInitials = (name: string) => {
-    const words = name.split(' ');
-    if (words.length >= 2) {
-      return (words[0][0] + words[1][0]).toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
-  };
-  
   return (
     <div className={`${sizeClass} ${className} ${animationClass} overflow-hidden flex items-center justify-center rounded-full relative`}>
       {isLoading ? (
@@ -112,12 +99,12 @@ export default function TeamLogo({
             onError={() => setError(true)}
           />
           {/* Subtle glow effect */}
-          <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-30 bg-gradient-to-r from-cricket-green to-cricket-blue transition-opacity duration-300"></div>
+          <div className="absolute inset-0 rounded-full opacity-0 hover:opacity-30 bg-gradient-to-r from-cricket-blue to-cricket-purple transition-opacity duration-300"></div>
         </div>
       ) : (
-        <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-cricket-green to-cricket-blue text-white rounded-full ${floatClass}`}>
+        <div className={`w-full h-full flex items-center justify-center bg-gradient-to-br from-cricket-primary to-cricket-purple text-white rounded-full ${floatClass}`}>
           <span className={textSizeClass}>
-            {getInitials(teamName)}
+            {teamName.substring(0, 2)}
           </span>
         </div>
       )}
